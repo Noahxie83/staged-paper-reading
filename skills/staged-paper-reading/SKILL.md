@@ -23,7 +23,7 @@ description: "分阶段解读模型、算法类论文，适用于 PDF、论文 U
   python scripts/validate_reading_md.py "<reading_md_path>"
   ```
 
-  收尾时加 `--final`。明确跳过分组时指定其名称，例如 `--allow-skipped "Second Time"`。遗留聊天数学定界符或连续冗余空行可先用 `--fix` 并核对结果。清零 `error` 后交付。缺少 Python 或文件工具时按文件指南降级，说明实际保存与校验状态。
+  已建立外部状态文件时加 `--state "<state_path>"` 核对路径与覆盖。收尾时加 `--final`。明确跳过分组时指定其名称，例如 `--allow-skipped "Second Time"`。遗留聊天数学定界符或连续冗余空行可先用 `--fix` 并核对结果。清零 `error` 后交付。缺少 Python 或文件工具时按文件指南降级，说明实际保存与校验状态。
 
 ## 内置写作原则
 
@@ -56,7 +56,8 @@ flowchart TD
 
 | 节点 | 加载资源 |
 |---|---|
-| 原文与章节边界 | [结构适配](references/structure-adaptation.md) |
+| 原文取源与章节边界 | [分级取源](references/source-acquisition.md)、[arXiv 源码工具](scripts/fetch_arxiv_source.py)、[结构适配](references/structure-adaptation.md) |
+| 文件保存或恢复 | [文件指南](references/reading-markdown.md)、[状态管理](scripts/reading_state.py) |
 | First Time | [首次精读](references/first-read.md)、[选择与等待](references/choices-and-waiting.md)、[文件指南](references/reading-markdown.md) |
 | Second Time | [重点符号表](references/notation.md)、[正文精读](references/second-read-and-summary.md)。正文有算法时必读 [Algorithm 详解](references/algorithms.md)，按选择加载[图表详解](references/figures-and-tables.md)与[公式推导](references/formula-derivation.md) |
 | 剩余阅读及答疑 | [补充阅读与答疑](references/second-read-and-summary.md)、[推进确认](references/choices-and-waiting.md) |
@@ -66,9 +67,9 @@ flowchart TD
 
 ## 阶段与结束条件
 
-1. **准备原文**。接受本地 PDF、URL 或文字，先核对题名、版本和实际可访问章节。内部浏览目录、实验边界及结尾结构，逐项清点正文图表、公式和算法。公式、图表、脚注与复杂排版以原页核对，提取失败时用可用 OCR 或请求缺失材料。仅收到摘要时，先精读摘要，依赖正文的任务等待补齐。
+1. **准备原文**。接受本地 PDF、URL 或文字，先核对题名、版本和实际可访问章节，按分级取源指南选择同版本材料。内部浏览目录、实验边界及结尾结构，逐项清点正文图表、公式和算法。按需核对公式、图表、脚注与复杂排版，提取失败时用可用 OCR 或请求缺失材料。仅收到摘要时，先精读摘要，依赖正文的任务等待补齐。
 2. **First Time**。依次完成标题与作者、逐句或按语义单元精读摘要并提取四要素、逐段精读结论及按需比喻。无独立结论时按结构适配先确认替代或跳过。保存、校验、交付后分别提出正文图表与公式选择，两项各自以已确认的 1–5 项为默认是，按选择指南处理零项和未决状态。两项选择均无超时默认，取得决定后进入下一阶段。
-3. **Second Time**。两项选择已决后，先写入并交付 `## 1.Notation & Parameters`，直接继续正文。按原文顺序在同次阶段交付完成全部正文非实验部分、全部正文 Algorithm 详解（含实验章，与两项选择独立）及选中的全部正文图表或公式任务。逐章精读连续进行，核对覆盖后保存、校验、交付并询问“是否需要阅读剩下部分？”。
+3. **Second Time**。两项选择已决后，先写入并交付 `## 1.Notation & Parameters`，直接继续正文。按正文精读指南分模块写入同一文件并同步状态，同次完成全部正文非实验部分、全部正文 Algorithm 详解（含实验章，与两项选择独立）及选中的全部正文图表或公式任务。核对覆盖后校验、交付并询问“是否需要阅读剩下部分？”。
 4. **可选分支**。用户选择“是”后，速读剩余实验、附录与已提供补充材料。每次交付前保存并校验，交付后询问“还有哪部分需要详细解释？”。按用户指定范围详答并循环，依据推进确认规则取得否定决定后进入总结。
 5. **Overall Review**。回查完整可访问原文的实验、证明与限制，包含跳过分支中的必要证据，按实际交付记录已读范围。追加六项评价到 `# Overall Review`，完成语义核对与终稿校验后交付同一文件并标记完成。后续修订更新原文件。
 

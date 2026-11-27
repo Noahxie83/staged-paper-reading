@@ -325,6 +325,16 @@ def unwrap_heading(text: str) -> tuple[str, bool]:
     return text, False
 
 
+def match_item_heading(line: Line) -> tuple[re.Match[str] | None, bool]:
+    if not line.heading or line.heading[0] != 4:
+        return None, False
+    text = line.heading[1]
+    content, red = unwrap_heading(text)
+    if not content.endswith(":") or line.raw.rstrip() != f"#### {text}":
+        return None, red
+    return ITEM.fullmatch(content[:-1]), red
+
+
 def check_structure(
     lines: list[Line], final: bool, skipped: set[str], issues: list[Issue]
 ) -> tuple[dict[int, str], int | None]:
@@ -373,9 +383,8 @@ def check_structure(
         elif level == 2 and latest == 2:
             issues.append(Issue(index + 1, 1, "R03", "warning", "Use the standard labels under Overall Review."))
         elif level == 4:
-            content, red = unwrap_heading(text)
-            match = ITEM.fullmatch(content.removesuffix(":")) if content.endswith(":") else None
-            if not match or line.raw.rstrip() != f"#### {text}":
+            match, red = match_item_heading(line)
+            if not match:
                 issues.append(Issue(index + 1, 1, "R04", "error", "Use only a Fig, Table or Algorithm ID followed by a colon as the H4 heading."))
                 continue
             items[index] = match[0].lower()
@@ -713,11 +722,50 @@ def parse_lines(content: str) -> list[Line]:
     return [Line(line) for line in content.removesuffix("\n").split("\n")]
 
 
+def reading_entities(lines: list[Line]) -> tuple[set[str], set[str]]:
+    """Find visible H4 item IDs and explicit anchors in already parsed lines."""
+    headings = set()
+    anchors = set()
+    in_comment = False
+    for line in lines:
+        if line.kind != "text":
+            continue
+        prose = line.prose
+        comment_markers = re.findall(r"<!--|-->", prose)
+        if in_comment or comment_markers:
+            for marker in comment_markers:
+                in_comment = marker == "<!--"
+            continue
+        heading, _ = match_item_heading(line)
+        if heading:
+            headings.add(heading[0])
+        if anchor := ANCHOR.fullmatch(prose):
+            anchors.add(anchor[1])
+    return headings, anchors
+
+
+def extract_entities(content: str) -> tuple[set[str], set[str]]:
+    """Apply the same lexical rules to reading state coverage checks."""
+    lines = parse_lines(content)
+    lex(lines, "file")
+    return reading_entities(lines)
+
+
 def validate(
-    content: str, mode: str, final: bool, skipped: set[str], allow_diagram: bool
+    content: str,
+    mode: str,
+    final: bool,
+    skipped: set[str],
+    allow_diagram: bool,
+    *,
+    path: Path | None = None,
+    state: dict | None = None,
 ) -> list[Issue]:
     lines = parse_lines(content)
     issues = lex(lines, mode)
+    if state is not None:
+        skipped = skipped | set(state["skipped_groups"])
+        check_state(state, path, lines, mode, final, issues)
     if mode == "file":
         items, review = check_structure(lines, final, skipped, issues)
         check_navigation(lines, items, issues)
@@ -829,7 +877,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--allow-diagram-img", action="store_true", help="Allow a local SVG/PNG self-drawn diagram.")
     parser.add_argument("--format", choices=("text", "json"), default="text")
     parser.add_argument("--fix", action="store_true", help="Apply deterministic formatting repairs.")
-    parser.add_argument("--state", type=Path, help="Reserved for the reading-state sidecar.")
+    parser.add_argument("--state", type=Path, help="Check coverage against a reading-state sidecar.")
     args = parser.parse_args(argv)
     args.allow_skipped = {group.strip() for value in args.allow_skipped for group in value.split(",")}
     invalid = args.allow_skipped.difference(GROUPS)
@@ -838,24 +886,56 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return args
 
 
-def check_state(path: Path) -> None:
+def check_state(
+    state: dict,
+    path: Path | None,
+    lines: list[Line],
+    mode: str,
+    final: bool,
+    issues: list[Issue],
+) -> None:
+    from reading_state import check_coverage
+
+    is_file = mode == "file"
     try:
-        with path.open(encoding="utf-8-sig") as state_file:
-            json.load(state_file)
-    except (OSError, ValueError, RecursionError) as error:
-        print(f"{path}: --state is reserved; JSON could not be read ({error}).", file=sys.stderr)
+        result = check_coverage(
+            state, path, final=final, validator=True,
+            entities=reading_entities(lines) if is_file else None,
+            verify_entities=is_file,
+        )
+    except (OSError, ValueError, RuntimeError) as error:
+        issues.append(Issue(1, 1, "R12", "error", f"Cannot check reading-state coverage: {error}"))
     else:
-        print(f"{path}: JSON is readable. State coverage checks are reserved.", file=sys.stderr)
+        issues.extend(Issue(1, 1, "R12", "error", message) for message in result["errors"])
+        issues.extend(Issue(1, 1, "R12", "warning", message) for message in result["warnings"])
+
+
+def load_sidecar(state_path: Path, path: Path) -> dict:
+    from reading_state import load_state
+
+    state = load_state(state_path, minimal=True)
+    recorded_path = Path(state["reading_md_path"]).resolve()
+    actual_path = path.resolve()
+    if recorded_path != actual_path:
+        raise ValueError(f"Sidecar reading_md_path is {recorded_path}, not {actual_path}.")
+    return state
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     path = args.path
+    state = None
+    state_issue = None
     try:
         with path.open(encoding="utf-8-sig", newline="") as source:
             raw = source.read()
         content = re.sub(r"\r\n?", "\n", raw)
-        if args.fix:
+        if args.state is not None:
+            try:
+                state = load_sidecar(args.state, path)
+            except (OSError, ValueError, RuntimeError) as error:
+                state_issue = Issue(1, 1, "R12", "error", f"Cannot load reading state {args.state}: {error}")
+        if args.fix and state_issue is None:
             repaired = fix_content(raw, content, args.mode)
             if repaired != raw:
                 write_repaired(path, repaired)
@@ -864,9 +944,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{path}: {error}", file=sys.stderr)
         return 2
 
-    if args.state is not None:
-        check_state(args.state)
-    issues = validate(content, args.mode, args.final, args.allow_skipped, args.allow_diagram_img)
+    issues = validate(
+        content, args.mode, args.final, args.allow_skipped, args.allow_diagram_img,
+        path=path, state=state,
+    )
+    if state_issue is not None:
+        issues.insert(0, state_issue)
     error_count = sum(issue.severity == "error" for issue in issues)
     warning_count = len(issues) - error_count
     if args.format == "json":

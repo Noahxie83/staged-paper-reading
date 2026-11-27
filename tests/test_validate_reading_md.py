@@ -102,6 +102,7 @@ class ValidateReadingMarkdownTests(unittest.TestCase):
         self.addCleanup(workspace.cleanup)
         self.directory = Path(workspace.name)
         self.input_path = self.directory / "reading.md"
+        self.state_path = self.directory / "state.json"
 
     def run_validator(self, path, *args):
         return subprocess.run(
@@ -116,6 +117,18 @@ class ValidateReadingMarkdownTests(unittest.TestCase):
     def validate(self, document, *args):
         self.input_path.write_bytes(document.encode("utf-8"))
         return self.run_validator(self.input_path, *args)
+
+    def write_state(self, **fields):
+        state = {
+            "schema_version": 1,
+            "reading_md_path": str(self.input_path.resolve()),
+            "inventory": {},
+            **fields,
+        }
+        self.state_path.write_text(json.dumps(state), encoding="utf-8")
+
+    def validate_with_state(self, document, *args):
+        return self.validate(document, "--state", str(self.state_path), "--format", "json", *args)
 
     def assert_exit(self, result, expected):
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
@@ -509,11 +522,156 @@ Literal code: ``$x$ <font color="#ff0000">text</font>``.
                 self.assertEqual(self.input_path.read_bytes(), document.encode("utf-8"))
 
     def test_state_argument_accepts_readable_json(self):
-        state = self.directory / "state.json"
-        state.write_text("{}", encoding="utf-8")
-        result = self.validate(FIRST_TIME, "--state", str(state), "--format", "json")
+        self.write_state()
+        self.assert_no_issues(self.validate_with_state(FIRST_TIME), self.input_path)
+
+    def test_r12_checks_completed_headings_and_anchors(self):
+        self.write_state(
+            choices={"figures_tables": "yes"},
+            inventory={
+                "algorithms": [
+                    {"id": "Algorithm1", "anchor": "algorithm1", "scope": "body", "status": "done"},
+                ],
+                "figures_tables": [
+                    {"id": "Fig1", "anchor": "fig1", "scope": "body", "status": "done"},
+                    {"id": "Table1", "scope": "body", "status": "done"},
+                    {"id": "FigA1", "anchor": "fig1-appendix", "scope": "appendix", "status": "done"},
+                ],
+            },
+        )
+        result = self.validate_with_state(COMPLETE, "--final")
+        self.assert_no_issues(result, self.input_path)
+
+    def test_r12_reports_missing_invalid_or_incomplete_state(self):
+        self.assert_issue(FIRST_TIME, "R12", "--state", str(self.state_path))
+        for payload in (
+            "{broken",
+            "[]",
+            "{}",
+            '{"schema_version": 1, "reading_md_path": false, "inventory": {}}',
+            '{"schema_version": 1, "reading_md_path": "reading.md", "inventory": []}',
+        ):
+            with self.subTest(payload=payload):
+                self.state_path.write_text(payload, encoding="utf-8")
+                result = self.validate_with_state(FIRST_TIME)
+                self.assert_exit(result, 1)
+                self.assertEqual(
+                    [(issue["rule_id"], issue["severity"]) for issue in json.loads(result.stdout)["issues"]],
+                    [("R12", "error")],
+                )
+
+    def test_r12_rejects_reading_path_drift(self):
+        other_note = self.directory / "other.md"
+        other_note.write_text(FIRST_TIME, encoding="utf-8")
+        self.write_state(reading_md_path=str(other_note.resolve()))
+        self.assert_issue(FIRST_TIME, "R12", "--state", str(self.state_path))
+
+    def test_r12_fix_requires_a_valid_sidecar_for_the_current_path(self):
+        original = FIRST_TIME + r"Inline \(x\)." + "\n"
+        self.write_state(reading_md_path=str(self.directory / "other.md"))
+        for state_path in (self.state_path, self.directory / "missing.json"):
+            with self.subTest(state_path=state_path):
+                self.assert_issue(original, "R12", "--state", str(state_path), "--fix")
+                self.assertEqual(self.input_path.read_text(encoding="utf-8"), original)
+
+        self.write_state()
+        result = self.validate_with_state(original, "--fix")
+        self.assert_no_issues(result, self.input_path)
+        self.assertEqual(self.input_path.read_text(encoding="utf-8"), FIRST_TIME + "Inline $x$.\n")
+
+    def test_r12_requires_visible_items_outside_code_and_math(self):
+        fake_item = '<a id="algorithm7"></a>\n#### Algorithm7:\n'
+        document = FIRST_TIME + f"~~~markdown\n{fake_item}~~~\n$$\n{fake_item}$$\n"
+        self.write_state(inventory={
+            "algorithms": [
+                {"id": "Algorithm7", "anchor": "algorithm7", "scope": "body", "status": "done"},
+            ],
+        })
+        self.assert_issue(document, "R12", "--state", str(self.state_path))
+        result = self.validate_with_state(document)
+        self.assert_exit(result, 1)
+        issues = json.loads(result.stdout)["issues"]
+        self.assertTrue(all(issue["rule_id"] == "R12" for issue in issues))
+        self.assertTrue(any("Algorithm7" in issue["message"] for issue in issues))
+        self.assertTrue(any("algorithm7" in issue["message"] for issue in issues))
+
+    def test_r12_checks_explicit_anchor_and_appendix_items_independently(self):
+        self.write_state(
+            choices={"figures_tables": "no"},
+            inventory={
+                "figures_tables": [
+                    {"id": "Fig1", "scope": "body", "status": "done"},
+                    {"id": "TableA1", "anchor": "tablea1", "scope": "appendix", "status": "done"},
+                ],
+            },
+        )
+        document = FIRST_TIME + "#### TableA1:\nAppendix table details.\n"
+        result = self.validate_with_state(document)
+        self.assert_exit(result, 1)
+        issues = json.loads(result.stdout)["issues"]
+        self.assertEqual([issue["rule_id"] for issue in issues], ["R12"])
+        self.assertIn("tablea1", issues[0]["message"])
+        document = document.replace("#### TableA1:", '<a id="tablea1"></a>\n#### TableA1:')
+        self.assert_no_issues(self.validate_with_state(document), self.input_path)
+
+    def test_r12_final_checks_pending_required_items_and_questions(self):
+        question = "What is the experiment boundary?"
+        self.write_state(
+            choices={"figures_tables": "yes", "formulas": "yes"},
+            pending_questions=[question],
+            inventory={
+                "sections": [{"id": "method", "scope": "body_non_exp", "status": "pending"}],
+                "algorithms": [{"id": "Algorithm7", "scope": "body", "status": "pending"}],
+                "figures_tables": [{"id": "Fig7", "scope": "body", "status": "pending"}],
+                "formulas": [{"id": "Eq7", "scope": "body", "status": "pending"}],
+            },
+        )
+        self.assert_no_issues(self.validate_with_state(COMPLETE), self.input_path)
+        result = self.validate_with_state(COMPLETE, "--final")
+        self.assert_exit(result, 1)
+        summary = json.loads(result.stdout)
+        self.assertFalse(summary["ok"])
+        self.assertTrue(all(issue["rule_id"] == "R12" for issue in summary["issues"]))
+        self.assertEqual(summary["error_count"], 5)
+        messages = "\n".join(issue["message"] for issue in summary["issues"])
+        for label in ("method", "Algorithm7", "Fig7", "Eq7", question):
+            with self.subTest(label=label):
+                self.assertIn(label, messages)
+
+    def test_r12_final_reports_missing_items_as_warnings(self):
+        self.write_state(inventory={
+            "algorithms": [{"id": "Algorithm7", "scope": "body", "status": "missing"}],
+            "sections": [{"id": "appendix", "scope": "appendix", "status": "missing"}],
+        })
+        result = self.validate_with_state(COMPLETE, "--final")
         self.assert_exit(result, 0)
-        self.assertTrue(json.loads(result.stdout)["ok"])
+        summary = json.loads(result.stdout)
+        self.assertTrue(summary["ok"])
+        self.assertEqual(summary["error_count"], 0)
+        self.assertGreater(summary["warning_count"], 0)
+        self.assertTrue(all(
+            (issue["rule_id"], issue["severity"]) == ("R12", "warning")
+            for issue in summary["issues"]
+        ))
+
+    def test_r12_allows_union_of_state_and_cli_skipped_groups(self):
+        self.write_state(skipped_groups=["Second Time"])
+        result = self.validate_with_state(FIRST_TIME, "--final", "--allow-skipped", "Overall Review")
+        self.assert_no_issues(result, self.input_path)
+        self.write_state(skipped_groups=["Unrecognized"])
+        self.assert_issue(
+            FIRST_TIME, "R12", "--state", str(self.state_path),
+            "--final", "--allow-skipped", "Second Time,Overall Review",
+        )
+
+    def test_r12_chat_mode_does_not_check_markdown_entities(self):
+        self.write_state(inventory={
+            "algorithms": [
+                {"id": "Algorithm7", "anchor": "algorithm7", "scope": "body", "status": "done"},
+            ],
+        })
+        result = self.validate_with_state(r"Inline \(x\).", "--mode", "chat")
+        self.assert_no_issues(result, self.input_path, mode="chat")
 
     def test_cli_returns_usage_error_for_missing_file_or_invalid_option(self):
         self.assert_exit(self.run_validator(self.input_path), 2)
