@@ -1,17 +1,19 @@
-# Attention Is All You Need · 格式片段
-
-<!-- 本文件仅演示组织与格式，不是完整逐段精读或全量推导。范围说明见仓库 README。 -->
+# Attention Is All You Need
 
 # First Time
 
-## 1.Abstract
+## 1.Title & Authors
+题名可译为《注意力就是你所需要的一切》。论文提出 Transformer，以注意力作为序列位置间交互的核心机制，使同一序列的多个位置可以并行训练。
+作者依原文顺序为 Ashish Vaswani、Noam Shazeer、Niki Parmar、Jakob Uszkoreit、Llion Jones、Aidan N. Gomez、Łukasz Kaiser 和 Illia Polosukhin。原文脚注注明八位作者贡献相同，署名顺序随机，并说明各自参与的工作。
+
+## 2.Abstract
 - <font color="#ff0000">问题：</font> 循环网络沿词元逐步计算，限制同一序列内部的训练并行度。
 - <font color="#ff0000">动机：</font> 注意力能够直接联系远处位置，但当时通常仍与循环网络配合。
 - <font color="#ff0000">方法：</font> 用多头注意力组织 encoder–decoder，移除循环与卷积主干。
 - <font color="#ff0000">结果：</font> big 模型在 WMT 2014 英德、英法测试中分别达到 <font color="#ff0000">28.4、41.0 BLEU</font>。
 - <font color="#ff0000">意义：</font> 在这些翻译设置下，兼顾质量与训练效率；8 张 P100 上训练 big 约 3.5 天。
 
-## 2.Conclusion
+## 3.Conclusion
 - <font color="#ff0000">贡献：</font> 将自注意力、交叉注意力、FFN 与位置编码组合成完整 Transformer。
 - <font color="#ff0000">结果：</font> 英德超过表中最佳先前集成；英法超过先前单模型，仍低于表中最佳集成。
 - <font color="#ff0000">展望：</font> 其他模态、局部注意力、更少串行步骤的生成，均是后续研究方向。（§7）
@@ -29,14 +31,13 @@
 | $d_{\mathrm{model}}$ | 模型隐藏表示维度 | base 为 512 |
 | $d_k$ | 每头键与查询的维度，同时决定缩放量 | base 为 64 |
 | $d_v$ | 每头值的维度 | base 为 64 |
-| $M$ | 讲解辅助：显式表示因果掩码 | 允许位置 0，禁止位置 $-\infty$；原式 (1) 未写出 |
 | $W_1,W_2,b_1,b_2$ | FFN 两层仿射变换参数 | base 的特征维度为 $512\rightarrow2048\rightarrow512$ |
 | $\beta_1,\beta_2$ | Adam 一阶与二阶矩估计系数 | 0.9 与 0.98 |
 | $\epsilon$ | Adam 数值稳定常数 | $10^{-9}$ |
 
 ## 2.Introduction & Background
 原文章节：§1–2。
-瓶颈：$h_t=f(h_{t-1},x_t)$ 带来序列内串行依赖。已有卷积路线可以并行，但远处位置通常需经过多层连接。
+循环网络按时间步计算隐藏状态，每一步依赖上一步的隐藏状态和当前位置的输入，因而同一序列内的计算需要串行执行。已有卷积路线可以并行，但远处位置通常需经过多层连接。
 <font color="#ff0000">创新定位：</font> 用注意力完成序列位置之间的主要信息交互，构造完整序列转导架构；注意力与自注意力已有先行工作。
 
 ## <font color="#ff0000">3.Encoder and Decoder</font>
@@ -56,14 +57,14 @@ flowchart TD
     end
     SE --> EA
     TE --> DA
-    EB --> Z["编码器最终输出 Z"]
-    Z -->|K,V| DB
+    EB --> EOUT["编码器最终输出"]
+    EOUT -->|K,V| DB
     DC --> L["Linear + Softmax"]
     L --> P["下一词元的概率"]
     classDef enc fill:#e6f4ef,stroke:#267a63,color:#12352b;
     classDef dec fill:#eef2ff,stroke:#687dae,color:#263659;
     classDef out fill:#fff4dc,stroke:#b58d43,color:#644b21;
-    class S,SE,EA,EB,Z enc;
+    class S,SE,EA,EB,EOUT enc;
     class T,TE,DA,DB,DC dec;
     class L,P out;
 ```
@@ -73,12 +74,11 @@ flowchart TD
 ## 4.Attention
 原文章节：§3.2。
 图表对应：[Fig2 精读](#fig2)。
-$Q$ 查询、$K$ 匹配、$V$ 内容：
+$Q$ 是查询，$K$ 是用于匹配的键，$V$ 是按注意力权重汇聚的值。原文公式 (1) 给出缩放点积注意力。
 $$
-\operatorname{Attention}(Q,K,V)
-=\operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V.
+\operatorname{Attention}(Q,K,V)=\operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V
 $$
-$M$ 为讲解中显式写出的掩码：允许位置为 0，禁止位置为 $-\infty$；原文公式 (1) 未写 $M$，正文说明了 masking。多头分别投影、计算，再沿特征维拼接。
+解码器自注意力在 softmax 之前将指向未来位置的缩放点积分数置为 $-\infty$，使这些连接的权重为零，实现因果掩码。多头分别投影、计算，再沿特征维拼接。
 
 ## 5.FFN, Embedding and Positional Encoding
 原文章节：§3.3–3.5。
@@ -114,12 +114,11 @@ FFN 逐位置加工特征，同一层各位置共享参数。入口 embedding �
 <a id="table3"></a>
 #### Table3:
 - 多头与适度 dropout 有益，增大深度或头数并非持续获益；位置编码两种方案接近。指标来自 <font color="#ff0000">newstest2013 开发集</font>，未做检查点平均；不能直接与 Table 2 测试成绩混比。
-
 # Overall Review
 
-- <font color="#ff0000">贡献：</font> 给出可并行训练的注意力序列转导架构及缩放点积、多头设计。
-- <font color="#ff0000">优点：</font> 信息路径短，矩阵运算清晰；整体翻译结果与部分消融提供支持。
-- <font color="#ff0000">不足：</font> 长序列注意力成本高，生成仍串行；缺少多次运行统计和长度外推验证。
-- <font color="#ff0000">定位：</font> 继承 encoder–decoder、已有注意力及训练组件，改变序列主干。
-- <font color="#ff0000">延伸：</font> 固定与可学习位置编码超出训练长度后如何表现？<font color="#ff0000">待验证</font>。
-- <font color="#ff0000">适合：</font> 已接触神经网络训练，希望理解注意力数据流与实验边界的读者。
+- <font color="#ff0000">主要贡献：</font> 给出可并行训练的注意力序列转导架构及缩放点积、多头设计。
+- <font color="#ff0000">技术优点：</font> 信息路径短，矩阵运算清晰；整体翻译结果与部分消融提供支持。
+- <font color="#ff0000">潜在不足：</font> 长序列注意力成本高，生成仍串行；缺少多次运行统计和长度外推验证。
+- <font color="#ff0000">相关工作定位：</font> 继承 encoder–decoder、已有注意力及训练组件，改变序列主干。
+- <font color="#ff0000">启发与延伸：</font> 固定与可学习位置编码超出训练长度后如何表现？<font color="#ff0000">待验证</font>。
+- <font color="#ff0000">适合谁读：</font> 已接触神经网络训练，希望理解注意力数据流与实验边界的读者。
