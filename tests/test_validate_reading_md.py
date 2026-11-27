@@ -249,12 +249,30 @@ class ValidateReadingMarkdownTests(unittest.TestCase):
         self.assert_exit(result, 1)
 
     def test_r06_numeric_leading_math_is_distinct_from_currency(self):
-        for math in ("$1-2$", "$0.5 x$"):
+        for math in ("$1-2$", "$0.5 x$", "$1-2$倍"):
             with self.subTest(math=math):
                 line = f"Numeric expression: {math}.\n"
                 result = self.validate(FIRST_TIME + line, "--format", "json")
                 self.assert_no_issues(result, self.input_path)
                 self.assert_issue(line, "R06", "--mode", "chat")
+
+    def test_r06_currency_before_latex_and_grouped_inline_math(self):
+        for line in (
+            r"Training costs $5 and uses $\alpha = 0.1$.",
+            r"Cost is $10–$20 and uses $\alpha = 0.1$.",
+            "Budget is $5 and $(a+b)=c$.",
+            r"费用为 $5，参数为$\alpha = 0.1$。",
+            "Budget is $5 and $[a+b]=c$.",
+            "Budget is $5 and ${a+b}=c$.",
+        ):
+            with self.subTest(line=line):
+                result = self.validate(FIRST_TIME + line + "\n", "--format", "json")
+                self.assert_no_issues(result, self.input_path)
+                self.assert_issue(line + "\n", "R06", "--mode", "chat")
+        self.assert_issue(FIRST_TIME + r"Budget is $5 and $\alpha" + "\n", "R06")
+        document = FIRST_TIME + "Numeric: $1-2$(see above) and $x$.\n"
+        result = self.validate(document, "--format", "json")
+        self.assert_no_issues(result, self.input_path)
 
     def test_r06_multiline_inline_code_masks_an_isolated_display_delimiter(self):
         document = FIRST_TIME + "Literal code: ``start\n$$\np. 5 **$x$**\nend`` continues.\n"
@@ -298,6 +316,38 @@ class ValidateReadingMarkdownTests(unittest.TestCase):
         ):
             with self.subTest(case=case):
                 self.assert_issue(FIRST_TIME + case + "\n", "R08")
+
+    def test_r08_cjk_emphasized_labels_can_touch_math(self):
+        for line in (
+            "**注意：**$x_t$满足**条件：**$y_t$。",
+            "**模型（Base）**$d_k=64$且**模型（Big）**$d_k=64$。",
+            "*注意：*$x_t$满足**条件：**$y_t$。",
+            "**说明：*注意***$x_t$。",
+            "**前缀 *附注** $x_t$ *补充*。",
+        ):
+            with self.subTest(line=line):
+                result = self.validate(FIRST_TIME + line + "\n", "--format", "json")
+                self.assert_no_issues(result, self.input_path)
+
+    def test_r08_flags_the_math_inside_emphasis_only(self):
+        for line, math in (
+            ("**$x_t$**", "$x_t$"),
+            ("*$x_t$*", "$x_t$"),
+            ("**注意：$x_t$ 很关键**", "$x_t$"),
+            ("**a** $x_t$ **b $y_t$ c**", "$y_t$"),
+            ("**注意：**$x_t$满足**条件：$y_t$。**", "$y_t$"),
+            ("**说明：*$x_t$***", "$x_t$"),
+            ("**a *b $x_t$**", "$x_t$"),
+        ):
+            with self.subTest(line=line):
+                result = self.validate(FIRST_TIME + line + "\n", "--format", "json")
+                self.assert_exit(result, 1)
+                summary = json.loads(result.stdout)
+                self.assertEqual(summary["error_count"], 1)
+                self.assertEqual(
+                    [(issue["rule_id"], issue["line"], issue["col"]) for issue in summary["issues"]],
+                    [("R08", len(FIRST_TIME.splitlines()) + 1, line.index(math) + 1)],
+                )
 
     def test_r09_compact_spacing_and_table_boundaries(self):
         cases = (
@@ -426,6 +476,18 @@ Literal code: ``$x$ <font color="#ff0000">text</font>``.
         self.assertIn("[R10] error:", result.stdout)
         self.assertNotIn("[R06]", result.stdout)
         self.assertEqual(self.input_path.read_bytes(), (FIRST_TIME + "$x$ on p. 5.\n").encode("utf-8"))
+
+    def test_fix_converts_latex_math_after_currency_and_is_idempotent(self):
+        document = FIRST_TIME + r"Cost is $5 and \(\alpha = 0.1\)." + "\n"
+        expected = (FIRST_TIME + r"Cost is $5 and $\alpha = 0.1$." + "\n").encode("utf-8")
+
+        result = self.validate(document, "--fix", "--format", "json")
+        self.assert_no_issues(result, self.input_path)
+        self.assertEqual(self.input_path.read_bytes(), expected)
+
+        result = self.run_validator(self.input_path, "--fix", "--format", "json")
+        self.assert_no_issues(result, self.input_path)
+        self.assertEqual(self.input_path.read_bytes(), expected)
 
     def test_fix_preserves_mixed_newlines_in_protected_blocks(self):
         protected = (

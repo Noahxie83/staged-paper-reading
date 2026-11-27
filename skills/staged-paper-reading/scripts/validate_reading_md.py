@@ -180,13 +180,26 @@ def put_inline_math(line: Line, row: int, mode: str, issues: list[Issue]) -> Non
                 and not AMOUNT.match(source, following.end())
                 and bool(source[token.end():end].strip())
             )
-            # A currency amount may precede a formula on the same line. Its
-            # next dollar is a closer only when it does not look like an opener.
-            if amount and (
-                not closes or re.match(r"[A-Za-z0-9]", source[following.end():])
-            ):
-                index += 1
-                continue
+            if amount:
+                if not closes:
+                    index += 1
+                    continue
+                after = source[following.end():following.end() + 1]
+                next_token = tokens[index + 2] if index + 2 < len(tokens) else None
+                # Brackets after a numeric formula can also start ordinary prose.
+                starts_formula = (
+                    re.match(r"[A-Za-z0-9]", after)
+                    or (source[end - 1].isspace() and after and not after.isspace())
+                    or (
+                        after in {"\\", "(", "[", "{"}
+                        and next_token is not None
+                        and next_token[0] == "$"
+                        and not source[next_token.start() - 1].isspace()
+                    )
+                )
+                if starts_formula:
+                    index += 1
+                    continue
             if closes:
                 line.math.append(MathSpan(start, following.end(), "$", "$"))
                 if mode == "chat":
@@ -532,6 +545,7 @@ def check_emphasis(lines: list[Line], mode: str, issues: list[Issue]) -> None:
                     issues.append(Issue(row + 1, match.start() + 1, "R08", "error", message))
             stack.append((offsets[row] + match.end(), match.start()))
         source = EMPHASIS_TAG.sub(lambda match: " " * len(match[0]), source)
+        math_starts = {span.start for span in line.math}
         for match in EMPHASIS_RUN.finditer(source):
             start, end = match.span()
             if escaped(source, start):
@@ -552,11 +566,24 @@ def check_emphasis(lines: list[Line], mode: str, issues: list[Issue]) -> None:
                 opens = closes = True
             stack = markdown.setdefault(marker, [])
             position = offsets[row] + start
-            if closes and stack:
-                opener, _ = stack.pop()
-                reject_math(opener, position)
-            elif opens:
-                stack.append((offsets[row] + end, start))
+            remaining = end - start
+            # A formula can immediately follow a label ending in punctuation.
+            if closes or (before_punct and end in math_starts):
+                while remaining and stack:
+                    for index in range(len(stack) - 1, -1, -1):
+                        opener, width = stack[index]
+                        # A compound run can close nested bold and italic spans.
+                        if width == remaining or max(width, remaining) >= 3:
+                            break
+                    else:
+                        break
+                    del stack[index:]
+                    reject_math(opener, position)
+                    if width > remaining:
+                        stack.append((opener, width - remaining))
+                    remaining -= min(width, remaining)
+            if opens and remaining:
+                stack.append((offsets[row] + end, remaining))
     for end, start in tags.get("font", []):
         row = bisect_right(offsets, end - 1) - 1
         issues.append(Issue(row + 1, start + 1, "R08", "error", "Font tag must close."))
