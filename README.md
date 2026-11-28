@@ -135,22 +135,20 @@ python evals/run_eval_checks.py
 
 ## 格式示例
 
-每篇论文、每个确定版本默认维护**一份**累计完整阅读文件，路径与覆盖清单由同目录下的外部 Sidecar 状态文件 `.staged-reading-state/<stem>.json` 跟踪（阅读 Markdown 正文保持纯净无 frontmatter）。
+每篇论文、每个确定版本默认维护**一份**累计完整阅读文件，路径与覆盖清单由同目录下的外部 Sidecar 状态文件 `.staged-reading-state/<stem>.json` 跟踪（阅读 Markdown 正文保持纯净无 frontmatter）。为确保在 Obsidian、GitHub 与各类个人网页发布平台下渲染一致，阅读笔记默认**仅使用文字、LaTeX 公式与 Markdown 表格**讲解架构与数据流，不再生成 Mermaid 流程图或嵌入图片（由 `R11` 自动校验兜底）。
 
 仓库提供两份均已通过 `validate_reading_md.py --final` 终稿校验（**0 error, 0 warning**）的格式示范片段（仅示范排版结构、数学格式与跳转约定，不代表完整导读篇幅）：
 
 | 示例片段 | 重点演示内容 |
 | :--- | :--- |
-| **[Attention Is All You Need 格式片段](examples/attention-is-all-you-need.md)** | 重点符号表、可编辑 Mermaid 架构流程图、原文公式 (1)、`## 8.Figure & Table` 集中详解与正文锚点跳转 |
+| **[Attention Is All You Need 格式片段](examples/attention-is-all-you-need.md)** | 重点符号表、§3.1 编码器–解码器数据流文字精读、原文公式 (1)、`## 8.Figure & Table` 集中详解与正文锚点跳转 |
 | **[Denoising Diffusion Probabilistic Models 算法片段](examples/algorithm-snippet.md)** | `## 3.Algorithms` 集中详解、`Algorithm1:`/`Algorithm2:` 逐行步骤与原文公式、正文双算法跳转链接 |
-
-<p align="center">
-  <img src="examples/assets/transformer-flow.svg" alt="Attention Is All You Need：Transformer 架构数据流（依据 Fig 1 重绘）" width="100%">
-</p>
 
 <p align="center">
   <img src="examples/assets/ddpm-algorithms.svg" alt="Denoising Diffusion Probabilistic Models：Algorithm 1（Training）与 Algorithm 2（Sampling）双栏结构图" width="100%">
 </p>
+
+<p align="center"><sub>注：上图仅为仓库 README 导览示意图；Skill 实际输出的阅读 Markdown 严格遵循 <code>R11</code> 禁图与禁 Mermaid 规则，全部以纯文字、公式与表格交付。</sub></p>
 
 <details>
 <summary><strong>展开阅读文件格式约定与 R01–R12 自动校验规则</strong></summary>
@@ -159,7 +157,7 @@ python evals/run_eval_checks.py
 - **编号与四级标题（`R03`–`R04`）**：`First Time` 与 `Second Time` 内二级英文标题各自从 1 连续编号（如 `## 1.Title & Authors`、`## 1.Notation & Parameters`），禁用 H3/H5/H6；四级条目仅写编号与冒号（`#### Fig1:`、`#### Table1:`、`#### Algorithm1:`，附录统一规范为 `#### FigA1:`、`#### TableS1:`、`#### AlgorithmA1:`）；全文最多标红 1 项最重要图或表。
 - **锚点与跳转闭环（`R05`）**：每个详解四级条目前一行写独占空锚点（如 `<a id="fig1"></a>`、`<a id="algorithm1"></a>`），正文链接 `[Fig1 精读](#fig1)`、`[Algorithm1 精读](#algorithm1)` 必须指向存在且唯一的显式 ID。
 - **数学、表格与强调隔离（`R06`–`R08`）**：文件用 `$...$` 与独立两行 `$$`，聊天用 `\(...\)` 与独立 `\[` / `\]`（`--fix` 可安全转换）；表格内数学竖线用 `\mid` / `\lvert` 防拆列；所有数学节点严格位于 `<font color="#ff0000">`、加粗、斜体等强调标记之外；禁用星标与 callout；全程严格沿用原文记号，禁造辅助符号。
-- **紧凑空行、禁页码与终稿覆盖（`R09`–`R12`）**：H1 后与普通 H2 节末留 1 空行，普通 H2 内与四级条目全紧凑（0 空行，含四级条目紧接 `# Overall Review`），表格前后留块边界；严禁原文页码/页数备注；严禁嵌入原论文图片/截图；`# Overall Review` 须齐全六项标准标签；联用 `--state` 核对路径一致、待决问题清零与必需条目覆盖。
+- **紧凑空行、禁页码与终稿覆盖（`R09`–`R12`）**：H1 后与普通 H2 节末留 1 空行，普通 H2 内与四级条目全紧凑（0 空行，含四级条目紧接 `# Overall Review`），表格前后留块边界；严禁原文页码/页数备注；严禁生成 Mermaid 流程图或嵌入图片/截图；`# Overall Review` 须齐全六项标准标签；联用 `--state` 核对路径一致、待决问题清零与必需条目覆盖。
 
 完整细则见 [核心不变式](skills/staged-paper-reading/SKILL.md#核心不变式) 与 [完整阅读 Markdown 指南](skills/staged-paper-reading/references/reading-markdown.md)。
 

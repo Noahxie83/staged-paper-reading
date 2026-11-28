@@ -60,30 +60,7 @@ IMAGE = re.compile(
     r"|!\[\[([^\]]*)\]\]|(<img\b[^>]*>)",
     re.IGNORECASE,
 )
-IMAGE_SOURCE = re.compile(r"""\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", re.IGNORECASE)
 IMAGE_TAG_START = re.compile(r"<img\b", re.IGNORECASE)
-MERMAID_TYPE = re.compile(
-    r"(?:flowchart(?:-elk)?|graph|sequenceDiagram|stateDiagram(?:-v2)?"
-    r"|classDiagram(?:-v2)?|erDiagram|journey|gantt|pie|quadrantChart|requirementDiagram"
-    r"|gitGraph|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment"
-    r"|mindmap|timeline|zenuml|sankey-beta|xychart(?:-beta)?|block(?:-beta)?"
-    r"|packet(?:-beta)?|architecture-beta|kanban|radar-beta|treemap(?:-beta)?)"
-    r"(?=$|\s|;)"
-)
-MERMAID_SUBGRAPH = re.compile(r"^\s*subgraph\b", re.IGNORECASE)
-_MERMAID_INLINE_MATH_LABEL = (
-    r'(?:"[^"\n]*\$\$[^"\n]*"|(?:(?!-->|---|==>|===|\.-)[^\n"|\[\]])*\$\$(?:(?!-->|---|==>|===|\.-)[^\n"|\[\]])*)'
-)
-MERMAID_EDGE_MATH = re.compile(
-    rf"(?<![-=])--\s+{_MERMAID_INLINE_MATH_LABEL}\s+(?:--+>|---+)"
-    rf"|(?<![-=])==\s+{_MERMAID_INLINE_MATH_LABEL}\s+(?:==+>|===+)"
-    rf"|-\.\s+{_MERMAID_INLINE_MATH_LABEL}\s+(?:\.-+>|\.-+)"
-    r"|(?:--+>|---+|==+>|===+|-\.+->|-\.+-|--[ox]|==[ox]|-\.-[ox]|~~~)\s*\|[^|\n]*\$\$[^|\n]*\|"
-)
-MERMAID_SINGLE_DOLLAR = re.compile(
-    r"(?<!\$)\$(?!\$)(?![0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?(?:[kKmMbBtT])?(?:$|[\s.,;:!?)\]]))"
-    r"[^$\n]+(?<!\$)\$(?!\$)"
-)
 
 
 @dataclass(frozen=True)
@@ -277,8 +254,6 @@ def lex(lines: list[Line], mode: str) -> list[Issue]:
                 fence and fence[1][0] == marker[0] and len(fence[1]) >= len(marker)
                 and not fence[2].strip()
             ):
-                if language == "mermaid":
-                    check_mermaid(lines, start, index, issues)
                 code_fence = None
                 inline_code_end = index + 1
             continue
@@ -298,6 +273,11 @@ def lex(lines: list[Line], mode: str) -> list[Issue]:
             code_fence = fence[1], language, index
             if language in {"latex", "tex", "math"}:
                 issues.append(Issue(index + 1, 1, "R06", "error", "Use math delimiters in place of a math code fence."))
+            elif mode == "file" and language == "mermaid":
+                issues.append(Issue(
+                    index + 1, 1, "R11", "error",
+                    "Mermaid diagrams are prohibited in reading notes; explain the flow in prose.",
+                ))
             continue
         if index >= inline_code_end:
             line.code.clear()
@@ -315,39 +295,12 @@ def lex(lines: list[Line], mode: str) -> list[Issue]:
             line.heading = len(heading[1]), (heading[2] or "").rstrip()
     if code_fence is not None:
         _, language, start = code_fence
-        rule = "R11" if language == "mermaid" else "R06"
+        rule = "R11" if (mode == "file" and language == "mermaid") else "R06"
         issues.append(Issue(start + 1, 1, rule, "error", "Unclosed code fence."))
     if display is not None:
         expected_end, start = display
         issues.append(Issue(start + 1, 1, "R06", "error", f"Unclosed display math, expected {expected_end}."))
     return issues
-
-
-def check_mermaid(lines: list[Line], start: int, end: int, issues: list[Issue]) -> None:
-    diagram_found = False
-    for index in range(start + 1, end):
-        content = lines[index].raw.strip()
-        if not content or content.startswith("%%"):
-            continue
-        if not diagram_found:
-            diagram_found = True
-            if not MERMAID_TYPE.match(content):
-                issues.append(Issue(index + 1, 1, "R11", "error", "Expected a Mermaid diagram type."))
-                return
-            continue
-        if match := MERMAID_SINGLE_DOLLAR.search(lines[index].raw):
-            issues.append(Issue(
-                index + 1, match.start() + 1, "R11", "error",
-                "Use $$ ... $$ instead of single $ for LaTeX math inside Mermaid.",
-            ))
-        edge_match = MERMAID_EDGE_MATH.search(lines[index].raw)
-        if (MERMAID_SUBGRAPH.match(lines[index].raw) and "$$" in content) or edge_match:
-            issues.append(Issue(
-                index + 1, (edge_match.start() + 1) if edge_match else 1, "R11", "warning",
-                "Avoid $$ ... $$ math in Mermaid subgraph titles or edge labels.",
-            ))
-    if not diagram_found:
-        issues.append(Issue(start + 1, 1, "R11", "error", "Mermaid block is missing a diagram type."))
 
 
 def unwrap_heading(text: str) -> tuple[str, bool]:
@@ -691,18 +644,7 @@ def check_page_references(lines: list[Line], issues: list[Issue]) -> None:
                 issues.append(Issue(row, match.start() + 1, "R10", "error", "Use a section, figure or equation ID in place of a page reference."))
 
 
-SELF_DRAWN = re.compile(r"self[\s-]*drawn|own\s+diagram|自绘|自行绘制|手绘|重新绘制", re.IGNORECASE)
-SOURCE_IMAGE = re.compile(r"screen[\s_-]*shot|original[\s_-]*(?:paper|figure)|原论文|原图|截图|裁剪", re.IGNORECASE)
-
-
-def local_diagram(path: str) -> bool:
-    return (
-        path.lower().endswith((".svg", ".png"))
-        and not re.match(r"(?:[a-z][a-z0-9+.-]*:|[/\\]{2})", path, re.IGNORECASE)
-    )
-
-
-def check_images(lines: list[Line], allow_diagram: bool, issues: list[Issue]) -> None:
+def check_images(lines: list[Line], issues: list[Issue]) -> None:
     for row, line in enumerate(lines, 1):
         if line.kind != "text":
             continue
@@ -711,19 +653,8 @@ def check_images(lines: list[Line], allow_diagram: bool, issues: list[Issue]) ->
         for match in IMAGE.finditer(source):
             if escaped(source, match.start()):
                 continue
-            path = match[1] or (match[2] or "").split("|", 1)[0]
             if match[3]:
                 complete_tags.add(match.start())
-                src = IMAGE_SOURCE.search(match[3])
-                if src:
-                    path = next(value for value in src.groups() if value is not None)
-            path = path.strip().removeprefix("<").removesuffix(">")
-            if local_diagram(path) and not SOURCE_IMAGE.search(match[0]):
-                if allow_diagram:
-                    continue
-                if SELF_DRAWN.search(match[0]):
-                    issues.append(Issue(row, match.start() + 1, "R11", "warning", "Use Mermaid where available for a local self-drawn diagram."))
-                    continue
             issues.append(Issue(row, match.start() + 1, "R11", "error", "Embedded images are prohibited."))
         for match in IMAGE_TAG_START.finditer(source):
             if match.start() not in complete_tags and not escaped(source, match.start()):
@@ -787,7 +718,6 @@ def validate(
     mode: str,
     final: bool,
     skipped: set[str],
-    allow_diagram: bool,
     *,
     path: Path | None = None,
     state: dict | None = None,
@@ -804,7 +734,7 @@ def validate(
         check_spacing(lines, tables, issues)
         if review is not None:
             check_review(lines, review, final, issues)
-        check_images(lines, allow_diagram, issues)
+        check_images(lines, issues)
     check_emphasis(lines, mode, issues)
     check_page_references(lines, issues)
     return sorted(set(issues), key=lambda issue: (issue.line, issue.col, issue.rule_id, issue.message))
@@ -905,7 +835,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--mode", choices=("file", "chat"), default="file")
     parser.add_argument("--final", action="store_true", help="Require all groups and review labels.")
     parser.add_argument("--allow-skipped", action="append", default=[], metavar="GROUP")
-    parser.add_argument("--allow-diagram-img", action="store_true", help="Allow a local SVG/PNG self-drawn diagram.")
     parser.add_argument("--format", choices=("text", "json"), default="text")
     parser.add_argument("--fix", action="store_true", help="Apply deterministic formatting repairs.")
     parser.add_argument("--state", type=Path, help="Check coverage against a reading-state sidecar.")
@@ -976,7 +905,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     issues = validate(
-        content, args.mode, args.final, args.allow_skipped, args.allow_diagram_img,
+        content, args.mode, args.final, args.allow_skipped,
         path=path, state=state,
     )
     if state_issue is not None:

@@ -104,20 +104,18 @@ python evals/run_eval_checks.py
 
 ## Examples
 
-Both published format snippets pass `validate_reading_md.py --final` with **0 errors and 0 warnings** (demonstrating structure, original paper notation, anchor jumps, and diagram conventions):
+Both published format snippets pass `validate_reading_md.py --final` with **0 errors and 0 warnings** (demonstrating structure, original paper notation, anchor jumps, and prose-first walkthroughs). To guarantee consistent rendering across Obsidian, GitHub, and web publishing platforms, reading notes explain architectures and dataflows using **pure prose, LaTeX math, and Markdown tables**—never Mermaid flowcharts or embedded images (enforced by `R11`):
 
 | Example Snippet | What It Demonstrates |
 | :--- | :--- |
-| **[Attention Is All You Need](examples/attention-is-all-you-need.md)** | Focused notation table, editable Mermaid diagram, original Eq. (1) without invented helper symbols, `## 8.Figure & Table` anchor links |
+| **[Attention Is All You Need](examples/attention-is-all-you-need.md)** | Focused notation table, prose walkthrough of the Encoder–Decoder flow, original Eq. (1) without invented helper symbols, `## 8.Figure & Table` anchor links |
 | **[Denoising Diffusion Probabilistic Models](examples/algorithm-snippet.md)** | `## 3.Algorithms` dedicated walkthrough (`Algorithm1:` Training & `Algorithm2:` Sampling), exact DDPM notation, intra-file jumps |
-
-<p align="center">
-  <img src="examples/assets/transformer-flow.svg" alt="Transformer dataflow diagram redrawn from Attention Is All You Need Fig 1" width="100%">
-</p>
 
 <p align="center">
   <img src="examples/assets/ddpm-algorithms.svg" alt="DDPM Algorithm 1 (Training) and Algorithm 2 (Sampling) overview diagram" width="100%">
 </p>
+
+<p align="center"><sub>Note: The graphic above is a README showcase illustration only; generated reading notes strictly follow <code>R11</code> (no Mermaid blocks or embedded images) for universal cross-platform rendering.</sub></p>
 
 ---
 
@@ -135,7 +133,7 @@ All runtime assets live inside `skills/staged-paper-reading/` (1 entrypoint, 1 t
 | | [reading_state.py](skills/staged-paper-reading/scripts/reading_state.py) | Sidecar JSON state CLI (`init`/`show`/`update`/`upsert-item`/`check-coverage`) |
 | | [fetch_arxiv_source.py](skills/staged-paper-reading/scripts/fetch_arxiv_source.py) | Version-pinned arXiv `.tex` fetcher with Tar-Slip protection, `--dry-run`, and main/macro discovery |
 | **Offline Evals** | [evals/run_eval_checks.py](evals/run_eval_checks.py) | One-command offline regression harness ([evals/cases.json](evals/cases.json), 17 fixtures, 77 unit tests) |
-| **Release Notes** | [CHANGELOG.md](CHANGELOG.md) | Milestone changelog for v2.0.0 and v0.2.0 |
+| **Release Notes** | [CHANGELOG.md](CHANGELOG.md) | Release changelog (v2.1.0, v2.0.1, v2.0.0, v0.2.0) |
 
 <details>
 <summary><strong>Expand all 12 on-demand reference guides (references/)</strong></summary>

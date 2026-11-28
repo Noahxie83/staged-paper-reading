@@ -2,6 +2,13 @@
 
 All notable changes to `staged-paper-reading` are documented in this file.
 
+## [2.1.0] - 2026-11-28
+
+### Flowchart Generation Removed (Cross-Renderer Reliability)
+- Removed the Mermaid / self-drawn flowchart generation step from `skills/staged-paper-reading/references/reading-markdown.md` (`## 文字表达与禁图规则`) to eliminate cross-platform rendering breakage between Obsidian and web publishing engines; reading notes now explain architectures and dataflows cleanly in prose and tables.
+- Updated `R11` in `skills/staged-paper-reading/scripts/validate_reading_md.py` to reject `mermaid` code fences and all embedded images in reading files, and removed `--allow-diagram-img` along with Mermaid-specific syntax checks.
+- Updated `examples/attention-is-all-you-need.md`, `tests/test_validate_reading_md.py`, `README.md`, and `README.en.md` accordingly, and removed obsolete `examples/assets/transformer-flow.{svg,png}` flowchart previews.
+
 ## [2.0.1] - 2026-11-28
 
 ### Mermaid Flowchart & LaTeX Guidance

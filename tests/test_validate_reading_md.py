@@ -55,11 +55,6 @@ Inline math includes $x_t + y_t$, $x^*$, $a_1 + b_2$, and $\mathbf{x}$. `` ` $ p
 ```math
 $$
 ~~~
-```mermaid
-
-flowchart TD
-    A --> B
-```
 $$
 y_t = x_t + 1
 
@@ -393,76 +388,42 @@ class ValidateReadingMarkdownTests(unittest.TestCase):
             with self.subTest(locator=locator):
                 self.assert_issue(FIRST_TIME + locator + "\n", "R10")
 
-    def test_r11_original_images_require_removal(self):
+    def test_r11_all_embedded_images_are_prohibited(self):
         for markup in (
             "![Paper figure](https://example.test/figure.png)",
+            "![Self-drawn diagram](assets/process.svg)",
+            "![Local chart](assets/flow.png)",
             "![[capture.jpg]]",
             '<img src="https://example.test/figure.svg">',
         ):
             with self.subTest(markup=markup):
-                self.assert_issue(FIRST_TIME + markup + "\n", "R11", "--allow-diagram-img")
-
-    def test_r11_allows_explicit_local_diagram_fallback(self):
-        document = FIRST_TIME + "![Self-drawn diagram](assets/process.svg)\n"
-        self.assert_issue(document, "R11", severity="warning")
-        result = self.validate(
-            document,
-            "--allow-diagram-img",
-            "--format",
-            "json",
-        )
-        self.assert_exit(result, 0)
-        self.assertEqual(json.loads(result.stdout)["error_count"], 0)
+                self.assert_issue(FIRST_TIME + markup + "\n", "R11")
 
     def test_r11_missing_review_labels_warn_during_draft_and_error_in_final(self):
         incomplete = COMPLETE.replace("- 适合谁读：The intended audience.\n", "")
         self.assert_issue(incomplete, "R11", severity="warning")
         self.assert_issue(incomplete, "R11", "--final")
 
-    def test_r11_mermaid_requires_a_diagram_type_and_closed_fence(self):
+    def test_r11_prohibits_mermaid_blocks_in_file_mode(self):
         for code in (
-            "```mermaid\nwrongtype\n    A --> B\n```\n",
-            "```mermaid\n```\n",
+            "```mermaid\nflowchart TD\n    A --> B\n```\n",
+            "~~~mermaid\ngraph LR\n    A --> B\n~~~\n",
             "````mermaid\ngraph TD\nA --> B\n```\n",
         ):
             with self.subTest(code=code):
-                self.assert_issue(FIRST_TIME + code, "R11")
+                self.assert_issue(FIRST_TIME + code, "R11", severity="error")
 
-    def test_r11_mermaid_latex_math_delimiters_and_label_placement(self):
-        valid = (
-            "```mermaid\n"
-            "%%{init: {'theme': 'neutral'}}%%\n"
-            "flowchart TD\n"
-            '    subgraph S["1. Offline"]\n'
-            '        A["Operator $$\\mathcal{A}$$ → $$q_{\\mathcal{A},\\lambda}(t)$$"]\n'
-            '        N{"$$i \\lt N$$ ?"}\n'
-            '        C["MPA Conflict: $$|z_t^{\\mathrm{dc}} - z_t^{\\mathrm{pri}}|$$"]\n'
-            '        A -- "Carry state" --> N\n'
-            '        A -->|x| B["$$z_t$$"] -->|y| C\n'
-            '        A -- Next --> D["$$B_t$$"] -- Done --> C\n'
-            "    end\n```\n"
-        )
-        result = self.validate(FIRST_TIME + valid, "--format", "json")
+        regular_code = "```python\nx = 1\n```\n"
+        result = self.validate(FIRST_TIME + regular_code, "--format", "json")
         self.assert_exit(result, 0)
         payload = json.loads(result.stdout)
         self.assertEqual(payload["error_count"], 0)
         self.assertEqual(payload["warning_count"], 0)
 
-        single_dollar = '```mermaid\nflowchart TD\n    A["Latent $z_t$"] --> B["Out"]\n```\n'
-        self.assert_issue(FIRST_TIME + single_dollar, "R11", severity="error")
-
-        for placement in (
-            '```mermaid\nflowchart TD\n    subgraph S["Step $$t_i$$"]\n        A["Node"]\n    end\n```\n',
-            '```mermaid\nflowchart TD\n    A["In"] -- "$$z_t$$" --> B["Out"]\n```\n',
-            '```mermaid\nflowchart TD\n    A["In"] -- $$z_t$$ --> B["Out"]\n```\n',
-            '```mermaid\nflowchart TD\n    A["In"] -. "$$z_t$$" .-> B["Out"]\n```\n',
-            '```mermaid\nflowchart TD\n    A["In"] -. $$z_t$$ .-> B["Out"]\n```\n',
-            '```mermaid\nflowchart TD\n    A["In"] == "$$z_t$$" ==> B["Out"]\n```\n',
-            '```mermaid\nflowchart TD\n    A["In"] -->|$$z_t$$| B["Out"]\n```\n',
-            '```mermaid\nflowchart TD\n    A["In"] -.->|$$z_t$$| B["Out"]\n```\n',
-        ):
-            with self.subTest(placement=placement):
-                self.assert_issue(FIRST_TIME + placement, "R11", severity="warning")
+    def test_r11_chat_mode_allows_mermaid_code_block(self):
+        chat = "Workflow overview:\n```mermaid\nflowchart TD\n    A --> B\n```\n"
+        result = self.validate(chat, "--mode", "chat", "--format", "json")
+        self.assert_no_issues(result, self.input_path, mode="chat")
 
     def test_chat_mode_allows_chat_math_and_literal_currency(self):
         chat = r"""The inline value is \(x_t + y_t\). Prices are $5 and $10–$20.

@@ -44,31 +44,7 @@
 原文章节：§3.1。
 图表对应：[Fig1 精读](#fig1)。
 base：编码器、解码器各 <font color="#ff0000">6 层</font>，$d_{\mathrm{model}}=512$，<font color="#ff0000">8 个头</font>，每头 $d_k=d_v=64$；FFN 为 $512\rightarrow2048\rightarrow512$。
-```mermaid
-flowchart TD
-    S["源词元"] --> SE["Embedding + 位置编码"]
-    T["目标词元前缀"] --> TE["Embedding + 位置编码"]
-    subgraph E["Encoder 层 × 6"]
-        EA["多头自注意力 + Add & Norm"] --> EB["FFN + Add & Norm"]
-    end
-    subgraph D["Decoder 层 × 6"]
-        DA["掩码自注意力 + Add & Norm"] -->|Q| DB["交叉注意力 + Add & Norm"]
-        DB --> DC["FFN + Add & Norm"]
-    end
-    SE --> EA
-    TE --> DA
-    EB --> EOUT["编码器最终输出"]
-    EOUT -->|K,V| DB
-    DC --> L["Linear + Softmax"]
-    L --> P["下一词元的概率"]
-    classDef enc fill:#e6f4ef,stroke:#267a63,color:#12352b;
-    classDef dec fill:#eef2ff,stroke:#687dae,color:#263659;
-    classDef out fill:#fff4dc,stroke:#b58d43,color:#644b21;
-    class S,SE,EA,EB,EOUT enc;
-    class T,TE,DA,DB,DC dec;
-    class L,P out;
-```
-<font color="#ff0000">依据 Fig 1 重新绘制：同一层子结构重复堆叠，图中合并了残差、dropout 与 LayerNorm；Add & Norm 是子层输出经 dropout 后与输入相加，再归一化。</font>
+<font color="#ff0000">数据流（§3.1、Fig 1）：</font> 源词元经 Embedding 与位置编码后依次通过 6 层编码器（每层含多头自注意力与逐位置 FFN），得到编码器最终输出；目标词元前缀经 Embedding 与位置编码后依次通过 6 层解码器（每层含掩码自注意力、交叉注意力与逐位置 FFN），最终经 Linear 与 Softmax 输出下一词元概率。每个子层外均套用 Add & Norm（子层输出经 dropout 后与输入残差相加，再做 LayerNorm）。
 <font color="#ff0000">训练与推理：</font> 训练时输入右移，因果掩码遮住未来位置，可同时预测多个位置；推理时仍逐词生成。交叉注意力的 $Q$ 来自解码器，$K,V$ 来自编码器。
 
 ## 4.Attention
