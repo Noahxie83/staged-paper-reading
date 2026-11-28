@@ -24,7 +24,7 @@
 
 - 保留 `# First Time`（`## 1`–`## 4`）原样，不重排编号、不新建文件。
 - 用 `update --mode standard --remove-skipped "Second Time" --remove-skipped "Overall Review"` 切档并解除跳过。
-- 报告正文图表/公式计数与默认值，按[选择与等待](choices-and-waiting.md)确认两项选择，从 `# Second Time` 的 `## 1.Notation & Parameters` 接续精读、正文算法与已选全量图表/公式；原速览图按 `#### FigN:` 与唯一锚点完整展开。
+- 报告正文图表/公式计数与默认值，按[选择与等待](choices-and-waiting.md)确认两项选择，直接从 `# Second Time` 首节（如 `## 1.Introduction`）接续精读、正文算法与已选全量图表/公式；原速览图按 `#### FigN:` 与唯一锚点完整展开。
 
 ## `Full-Auto` 触发与护栏
 

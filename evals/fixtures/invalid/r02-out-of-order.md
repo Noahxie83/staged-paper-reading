@@ -2,7 +2,7 @@
 
 # Second Time
 
-## 1.Notation & Parameters
+## 1.Method
 The threshold is written as $\tau$.
 
 # First Time

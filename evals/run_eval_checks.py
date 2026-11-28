@@ -181,7 +181,7 @@ def skill_structure_and_ssot() -> dict:
         require(metrics[key] <= limit, f"{key}: {metrics[key]} exceeds {limit}")
 
     links = local_links(SKILL / "SKILL.md", skill)
-    for directory, pattern, count in (("references", "*.md", 12), ("scripts", "*.py", 3)):
+    for directory, pattern, count in (("references", "*.md", 11), ("scripts", "*.py", 3)):
         files = {path.relative_to(SKILL).as_posix() for path in (SKILL / directory).glob(pattern) if path.is_file()}
         require(len(files) == count, f"{directory}: expected {count} files, found {len(files)}")
         require(files <= links, f"SKILL.md: missing direct links to {', '.join(sorted(files - links))}")

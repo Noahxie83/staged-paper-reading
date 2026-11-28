@@ -17,35 +17,19 @@
 
 # Second Time
 
-## 1.Notation & Parameters
-符号来自原文 §2、§3 及两项算法。
-
-| 符号或参数 | 含义与作用 | 关键设定 |
-|---|---|---|
-| $\mathbf{x}_0$ | 干净数据样本 | 训练时从 $q(\mathbf{x}_0)$ 抽取，采样时由反向过程生成 |
-| $\mathbf{x}_t$ | 第 $t$ 步的状态 | 训练时可直接从 $q(\mathbf{x}_t \mid \mathbf{x}_0)$ 采样 |
-| $T$ | 扩散总步数 | 反向采样从 $\mathbf{x}_T$ 开始 |
-| $\beta_t$ | 第 $t$ 步的前向噪声方差 | 控制该步加入的高斯噪声 |
-| $\alpha_t$ | 单步保留系数 | $\alpha_t=1-\beta_t$ |
-| $\bar{\alpha}_t$ | 累积保留系数 | $\bar{\alpha}_t=\prod_{s=1}^{t}\alpha_s$ |
-| $\boldsymbol{\epsilon}$ | 构造训练样本所用的高斯噪声 | 服从 $\mathcal{N}(\mathbf{0},\mathbf{I})$，与 $\mathbf{x}_0$ 同形 |
-| $\boldsymbol{\epsilon}_\theta$ | 带参数 $\theta$ 的噪声预测网络 | 输入 $\mathbf{x}_t$ 和 $t$，输出与 $\boldsymbol{\epsilon}$ 同形 |
-| $\sigma_t$ | 反向更新中噪声的尺度 | $\sigma_t^2$ 为第 $t$ 步反向高斯转移的方差系数 |
-| $\mathbf{z}$ | 反向采样所用的噪声 | $t>1$ 时重新抽取，$t=1$ 时取 $\mathbf{0}$ |
-
-## <font color="#ff0000">2.Diffusion Process and Training Objective</font>
-前向过程逐步衰减信号并加入高斯噪声。§2 的公式 (4) 给出任意一步的边缘条件分布，因此给定 $\mathbf{x}_0$ 可直接采样 $\mathbf{x}_t$。
+## <font color="#ff0000">1.Diffusion Process and Training Objective</font>
+前向过程逐步按第 $t$ 步噪声方差 $\beta_t$（对应单步保留系数 $\alpha_t=1-\beta_t$ 与累积保留系数 $\bar{\alpha}_t=\prod_{s=1}^{t}\alpha_s$）衰减干净样本 $\mathbf{x}_0$ 的信号并加入高斯噪声。§2 的公式 (4) 给出任意第 $t$ 步状态 $\mathbf{x}_t$ 的边缘条件分布，因此给定 $\mathbf{x}_0$ 可直接采样 $\mathbf{x}_t$。
 $$
 q(\mathbf{x}_t\mid\mathbf{x}_0)=\mathcal{N}\left(\mathbf{x}_t;\sqrt{\bar{\alpha}_t}\mathbf{x}_0,(1-\bar{\alpha}_t)\mathbf{I}\right)
 $$
-§3.4 的简化目标（公式 (14)）在均匀采样的时间步上比较真实噪声与网络输出。
+§3.4 的简化目标（公式 (14)）在均匀采样的时间步上比较真实高斯噪声 $\boldsymbol{\epsilon}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$ 与参数化噪声预测网络 $\boldsymbol{\epsilon}_\theta$ 的输出。
 $$
 L_{\text{simple}}(\theta)=\mathbb{E}_{t,\mathbf{x}_0,\boldsymbol{\epsilon}}\left[\left\|\boldsymbol{\epsilon}-\boldsymbol{\epsilon}_\theta\left(\sqrt{\bar{\alpha}_t}\mathbf{x}_0+\sqrt{1-\bar{\alpha}_t}\boldsymbol{\epsilon},t\right)\right\|^2\right]
 $$
-训练用已知噪声监督网络。生成时，§3.2 的反向均值使用网络在当前状态上的预测，再按对应步的方差加入采样噪声，使状态逐步从 $\mathbf{x}_T$ 走向 $\mathbf{x}_0$。
+训练用已知噪声监督网络。生成时，§3.2 的反向均值使用网络在当前状态上的预测，再按对应步噪声尺度 $\sigma_t$ 加入采样噪声 $\mathbf{z}$，使状态逐步从总步数 $T$ 处的 $\mathbf{x}_T$ 走向 $\mathbf{x}_0$。
 算法对应：[Algorithm1 精读](#algorithm1)、[Algorithm2 精读](#algorithm2)。
 
-## 3.Algorithms
+## 2.Algorithms
 <a id="algorithm1"></a>
 #### <font color="#ff0000">Algorithm1:</font>
 原文题名 Training，见 §3。算法用数据分布、前向噪声日程和噪声预测网络训练参数 $\theta$，供反向采样使用。

@@ -2,6 +2,14 @@
 
 All notable changes to `staged-paper-reading` are documented in this file.
 
+## [2.2.0] - 2026-11-29
+
+### Standalone Notation & Parameters Section Removed
+- Removed the mandatory `## 1.Notation & Parameters` pre-reading table step and deleted `skills/staged-paper-reading/references/notation.md` (now 11 on-demand reference files); symbols and parameters remain strictly faithful to original paper notation and are explained inline where they first appear or in formula derivations.
+- Added structured prose guidance in `references/reading-markdown.md` for multi-stage architectures and iterative flows (phase labels + numbered steps + `→` chains).
+- Updated `R03` in `skills/staged-paper-reading/scripts/validate_reading_md.py` to reject standalone `Notation & Parameters` headings under `# Second Time`, while keeping `reading_state.py` schema v1 backwards-compatible with existing sidecar files.
+- Renumbered `# Second Time` sections across `full-reading-template.md`, both examples, fixtures, `README.md`, `README.en.md`, and workflow SVGs.
+
 ## [2.1.0] - 2026-11-28
 
 ### Flowchart Generation Removed (Cross-Renderer Reliability)

@@ -13,21 +13,15 @@
 
 # Second Time
 
-## 1.Notation & Parameters
-整理理解主线所需的重点记号。
-
-| 符号/参数 | 含义与作用 | 关键设定/约束 |
-|---|---|---|
-
-## 2.Introduction
+## 1.Introduction
 解释背景、研究差距和贡献。
 
-## <font color="#ff0000">3.Method</font>
+## <font color="#ff0000">2.Method</font>
 依原文讲解机制、模块和条件，按选择加入公式推导。
 图表对应：[Fig1 精读](#fig1)、[Table1 精读](#table1)。
 算法对应：[Algorithm1 精读](#algorithm1)。
 
-## 4.Figure & Table
+## 3.Figure & Table
 将需集中讲解的条目放在这里。
 <a id="fig1"></a>
 #### <font color="#ff0000">Fig1:</font>
@@ -35,10 +29,10 @@
 <a id="table1"></a>
 #### Table1:
 解释比较设置、关键差距及结论。
-## 5.Other Sections
+## 4.Other Sections
 依论文实际结构增删本节，按已读内容补充。
 
-## 6.Algorithms
+## 5.Algorithms
 在此集中说明实际存在的算法。
 <a id="algorithm1"></a>
 #### Algorithm1:

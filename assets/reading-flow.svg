@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="372" viewBox="0 0 960 372" role="img" aria-labelledby="title desc">
   <title id="title">从论文到完整阅读记录</title>
-  <desc id="desc">支持 Quick、Standard、Full-Auto 阅读档位：First Time 精读标题、摘要与结论，Second Time 先整理符号再分模块精读正文与全部正文算法并按选择详解图表与公式，Overall Review 总结贡献、证据和边界。各阶段、答疑与可选代码对照始终写入同一份 Markdown，Sidecar 状态同步跟踪并经 R01–R12 自动校验。动画播放一次，减少动态效果模式显示完整静态内容。</desc>
+  <desc id="desc">支持 Quick、Standard、Full-Auto 阅读档位：First Time 精读标题、摘要与结论，Second Time 分模块精读正文与全部正文算法（符号就地解释）并按选择详解图表与公式，Overall Review 总结贡献、证据和边界。各阶段、答疑与可选代码对照始终写入同一份 Markdown，Sidecar 状态同步跟踪并经 R01–R12 自动校验。动画播放一次，减少动态效果模式显示完整静态内容。</desc>
   <style>
     text{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;fill:#173b42}
     .serif{font-family:Georgia,"Times New Roman",serif}
@@ -29,7 +29,7 @@
     <rect x="36" y="191" width="28" height="20" rx="5" fill="#e6efeb"/>
     <text x="50" y="205" text-anchor="middle" class="mono" font-size="11" font-weight="600">02</text>
     <text x="74" y="208" class="serif" font-size="22">Second Time</text>
-    <text x="36" y="233" class="muted" font-size="13.5">符号表、正文精读与算法详解，图表公式按需</text>
+    <text x="36" y="233" class="muted" font-size="13.5">正文精读与算法详解，图表公式按需</text>
 
     <rect x="36" y="268" width="28" height="20" rx="5" fill="#e6efeb"/>
     <text x="50" y="282" text-anchor="middle" class="mono" font-size="11" font-weight="600">03</text>

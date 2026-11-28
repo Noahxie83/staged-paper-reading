@@ -425,6 +425,12 @@ class ValidateReadingMarkdownTests(unittest.TestCase):
         result = self.validate(chat, "--mode", "chat", "--format", "json")
         self.assert_no_issues(result, self.input_path, mode="chat")
 
+    def test_r03_prohibits_standalone_notation_section(self):
+        for heading in ("## 1.Notation & Parameters", "## 1.Notation", "## 1.Notation and Parameters"):
+            with self.subTest(heading=heading):
+                doc = FIRST_TIME + f"\n# Second Time\n\n{heading}\nSymbols.\n"
+                self.assert_issue(doc, "R03", severity="error")
+
     def test_chat_mode_allows_chat_math_and_literal_currency(self):
         chat = r"""The inline value is \(x_t + y_t\). Prices are $5 and $10–$20.
 \[

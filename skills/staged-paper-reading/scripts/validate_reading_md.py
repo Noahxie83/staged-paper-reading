@@ -22,6 +22,7 @@ FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 BACKTICKS = re.compile(r"`+")
 HEADING = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]+(.*)|$)")
 NUMBERED_HEADING = re.compile(r"([0-9]+)\.([^\s<].*)")
+NOTATION_HEADING = re.compile(r"notation(?:\s*(?:&|and)\s*parameters)?", re.IGNORECASE)
 HAN = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U000323af]")
 ITEM = re.compile(r"(Fig|Table|Algorithm)([A-Za-z]*[0-9]+[A-Za-z0-9]*)")
 ANCHOR_TAG = re.compile(r"<a\b[^>]*\s+id\s*=", re.IGNORECASE)
@@ -363,6 +364,11 @@ def check_structure(
                 or re.search(r"</?font\b", content, re.IGNORECASE)
             ):
                 issues.append(Issue(index + 1, 1, "R03", "error", f"Expected English H2 heading {sequence}.Title, optionally wrapped in red."))
+            elif latest == 1 and NOTATION_HEADING.fullmatch(match[2].strip()):
+                issues.append(Issue(
+                    index + 1, 1, "R03", "error",
+                    "Do not create a standalone Notation & Parameters section; explain symbols inline.",
+                ))
             sequence += 1
         elif level == 2 and latest == 2:
             issues.append(Issue(index + 1, 1, "R03", "warning", "Use the standard labels under Overall Review."))

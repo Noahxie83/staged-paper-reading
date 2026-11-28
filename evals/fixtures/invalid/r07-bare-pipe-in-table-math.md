@@ -2,7 +2,7 @@
 
 # Second Time
 
-## 1.Notation & Parameters
+## 1.Parameters
 
 | 符号 | 含义 |
 |---|---|
