@@ -431,6 +431,15 @@ class ValidateReadingMarkdownTests(unittest.TestCase):
                 doc = FIRST_TIME + f"\n# Second Time\n\n{heading}\nSymbols.\n"
                 self.assert_issue(doc, "R03", severity="error")
 
+    def test_r01_prohibits_inventory_status_tables(self):
+        table = (
+            "\n# Second Time\n\n## 1.Figure & Table\n\n"
+            "| 顺序 | 原编号 | 类型 | 章节定位 | 面板/分组 | 状态 |\n"
+            "|---|---|---|---|---|---|\n"
+            "| 1 | Fig 1 | 架构图 | §3 | 双面板 | 已解读 |\n"
+        )
+        self.assert_issue(FIRST_TIME + table, "R01", severity="error")
+
     def test_chat_mode_allows_chat_math_and_literal_currency(self):
         chat = r"""The inline value is \(x_t + y_t\). Prices are $5 and $10–$20.
 \[

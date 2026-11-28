@@ -94,7 +94,7 @@ python skills/staged-paper-reading/scripts/validate_reading_md.py "<reading.md>"
 # Inspect Sidecar state summary for cross-session recovery
 python skills/staged-paper-reading/scripts/reading_state.py show --reading-md "<reading.md>"
 
-# Run all 6 offline regression checks (78 unit tests + 17 R01–R12 fixtures)
+# Run all 6 offline regression checks (79 unit tests + 17 R01–R12 fixtures)
 python evals/run_eval_checks.py
 ```
 
@@ -132,8 +132,8 @@ All runtime assets live inside `skills/staged-paper-reading/` (1 entrypoint, 1 t
 | **Stdlib Scripts** | [validate_reading_md.py](skills/staged-paper-reading/scripts/validate_reading_md.py) | Deterministic `R01`–`R12` format, math, anchor, page-ban & state-coverage validator + safe `--fix` |
 | | [reading_state.py](skills/staged-paper-reading/scripts/reading_state.py) | Sidecar JSON state CLI (`init`/`show`/`update`/`upsert-item`/`check-coverage`) |
 | | [fetch_arxiv_source.py](skills/staged-paper-reading/scripts/fetch_arxiv_source.py) | Version-pinned arXiv `.tex` fetcher with Tar-Slip protection, `--dry-run`, and main/macro discovery |
-| **Offline Evals** | [evals/run_eval_checks.py](evals/run_eval_checks.py) | One-command offline regression harness ([evals/cases.json](evals/cases.json), 17 fixtures, 78 unit tests) |
-| **Release Notes** | [CHANGELOG.md](CHANGELOG.md) | Release changelog (v2.2.0, v2.1.0, v2.0.1, v2.0.0, v0.2.0) |
+| **Offline Evals** | [evals/run_eval_checks.py](evals/run_eval_checks.py) | One-command offline regression harness ([evals/cases.json](evals/cases.json), 17 fixtures, 79 unit tests) |
+| **Release Notes** | [CHANGELOG.md](CHANGELOG.md) | Release changelog (v2.2.1, v2.2.0, v2.1.0, v2.0.1, v2.0.0, v0.2.0) |
 
 <details>
 <summary><strong>Expand all 11 on-demand reference guides (references/)</strong></summary>

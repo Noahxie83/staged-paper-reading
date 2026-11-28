@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="156" viewBox="0 0 960 156" role="img" aria-labelledby="title desc">
   <title id="title">Staged Paper Reading v2 核心特性</title>
-  <desc id="desc">四项核心能力：三档阅读模式（Quick、Standard、Full-Auto）、arXiv 源码优先分级取源、R01 至 R12 确定性自动校验与 Sidecar 状态持久化、零外部硬依赖与 78 项离线测试。</desc>
+  <desc id="desc">四项核心能力：三档阅读模式（Quick、Standard、Full-Auto）、arXiv 源码优先分级取源、R01 至 R12 确定性自动校验与 Sidecar 状态持久化、零外部硬依赖与 79 项离线测试。</desc>
   <style>
     .sans{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
     .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -43,6 +43,6 @@
     <text x="198" y="22" text-anchor="end" class="mono num">04</text>
     <text x="18" y="52" class="sans title">零依赖开箱即用</text>
     <text x="18" y="78" class="sans body">内置 6 条反防御技术写作原则</text>
-    <text x="18" y="99" class="sans body">可选代码对照与 78 项离线单测</text>
+    <text x="18" y="99" class="sans body">可选代码对照与 79 项离线单测</text>
   </g>
 </svg>

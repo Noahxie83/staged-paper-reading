@@ -2,6 +2,12 @@
 
 All notable changes to `staged-paper-reading` are documented in this file.
 
+## [2.2.1] - 2026-11-29
+
+### Figure/Table Inventory Status Tables Removed
+- Removed the inline figure/table checklist table template (`顺序 | 原编号或名称 | 类型 | 章节或图表定位 | 子图 | 状态`) from `skills/staged-paper-reading/references/figures-and-tables.md` and clarified in `references/reading-markdown.md` that coverage inventories and progress status live exclusively in the Sidecar JSON state.
+- Extended `R01` in `skills/staged-paper-reading/scripts/validate_reading_md.py` to reject figure/table inventory status tables inside reading notes, with matching unit tests in `tests/test_validate_reading_md.py`.
+
 ## [2.2.0] - 2026-11-29
 
 ### Standalone Notation & Parameters Section Removed

@@ -124,7 +124,7 @@ python skills/staged-paper-reading/scripts/validate_reading_md.py "<reading.md>"
 # 查看跨会话 Sidecar 状态摘要
 python skills/staged-paper-reading/scripts/reading_state.py show --reading-md "<reading.md>"
 
-# 运行全仓库 6 项离线回归检查（含 78 项单元测试与 R01–R12 反例矩阵）
+# 运行全仓库 6 项离线回归检查（含 79 项单元测试与 R01–R12 反例矩阵）
 python evals/run_eval_checks.py
 ```
 
@@ -152,7 +152,7 @@ python evals/run_eval_checks.py
 <details>
 <summary><strong>展开阅读文件格式约定与 R01–R12 自动校验规则</strong></summary>
 
-- **开篇与主分组（`R01`–`R02`）**：第一行必须是 `# 论文题名`，禁用 frontmatter、元信息开场与 HTML 注释残留；主分组固定且有序为 `# First Time`、`# Second Time`、`# Overall Review`，仅写已有实际内容的分组。
+- **开篇与主分组（`R01`–`R02`）**：第一行必须是 `# 论文题名`，禁用 frontmatter、元信息开场、HTML 注释残留与“顺序/原编号/状态”类清点总表（进度清单留存在 Sidecar）；主分组固定且有序为 `# First Time`、`# Second Time`、`# Overall Review`，仅写已有实际内容的分组。
 - **编号与四级标题（`R03`–`R04`）**：`First Time` 与 `Second Time` 内二级英文标题各自从 1 连续编号（如 `## 1.Title & Authors`、`## 1.Introduction`），禁用 H3/H5/H6 及前置 `Notation & Parameters` 独立节；四级条目仅写编号与冒号（`#### Fig1:`、`#### Table1:`、`#### Algorithm1:`，附录统一规范为 `#### FigA1:`、`#### TableS1:`、`#### AlgorithmA1:`）；全文最多标红 1 项最重要图或表。
 - **锚点与跳转闭环（`R05`）**：每个详解四级条目前一行写独占空锚点（如 `<a id="fig1"></a>`、`<a id="algorithm1"></a>`），正文链接 `[Fig1 精读](#fig1)`、`[Algorithm1 精读](#algorithm1)` 必须指向存在且唯一的显式 ID。
 - **数学、表格与强调隔离（`R06`–`R08`）**：文件用 `$...$` 与独立两行 `$$`，聊天用 `\(...\)` 与独立 `\[` / `\]`（`--fix` 可安全转换）；表格内数学竖线用 `\mid` / `\lvert` 防拆列；所有数学节点严格位于 `<font color="#ff0000">`、加粗、斜体等强调标记之外；禁用星标与 callout；全程严格沿用原文记号，禁造辅助符号。
@@ -177,7 +177,7 @@ python evals/run_eval_checks.py
 | **自动化脚本** | [validate_reading_md.py](skills/staged-paper-reading/scripts/validate_reading_md.py) | `R01`–`R12` 格式/锚点/数学/页码/状态覆盖校验与 `--fix` 修复 |
 | | [reading_state.py](skills/staged-paper-reading/scripts/reading_state.py) | Sidecar JSON 状态管理（`init`/`show`/`update`/`upsert-item`/`check-coverage`） |
 | | [fetch_arxiv_source.py](skills/staged-paper-reading/scripts/fetch_arxiv_source.py) | 确定版本 arXiv `.tex` 安全拉取、防路径穿越解压与主/宏文件定位 |
-| **离线评测** | [evals/run_eval_checks.py](evals/run_eval_checks.py) | 一键运行 6 项离线检查（含 [evals/cases.json](evals/cases.json)、17 份夹具与 78 项单测） |
+| **离线评测** | [evals/run_eval_checks.py](evals/run_eval_checks.py) | 一键运行 6 项离线检查（含 [evals/cases.json](evals/cases.json)、17 份夹具与 79 项单测） |
 
 <details>
 <summary><strong>展开全部 11 份分模块指南（references/）</strong></summary>

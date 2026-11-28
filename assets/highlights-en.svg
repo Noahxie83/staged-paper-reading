@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="156" viewBox="0 0 960 156" role="img" aria-labelledby="title desc">
   <title id="title">Staged Paper Reading v2 Highlights</title>
-  <desc id="desc">Four core pillars: three reading modes (Quick, Standard, Full-Auto), arXiv .tex first tiered acquisition, deterministic R01-R12 checks with Sidecar state, and zero external dependencies with 77 offline tests.</desc>
+  <desc id="desc">Four core pillars: three reading modes (Quick, Standard, Full-Auto), arXiv .tex first tiered acquisition, deterministic R01-R12 checks with Sidecar state, and zero external dependencies with 79 offline tests.</desc>
   <style>
     .serif{font-family:Georgia,"Times New Roman",serif}
     .sans{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -44,6 +44,6 @@
     <text x="200" y="22" text-anchor="end" class="mono num">04</text>
     <text x="16" y="52" class="serif title">Zero External Deps</text>
     <text x="16" y="78" class="sans body">Built-in crisp writing principles</text>
-    <text x="16" y="99" class="sans body">Code check &amp; 78 offline tests</text>
+    <text x="16" y="99" class="sans body">Code check &amp; 79 offline tests</text>
   </g>
 </svg>

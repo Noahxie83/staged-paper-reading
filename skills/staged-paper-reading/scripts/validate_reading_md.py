@@ -51,6 +51,9 @@ PAGE_REFERENCE = re.compile(
     re.IGNORECASE,
 )
 SEPARATOR = re.compile(r"\s*:?-+:?\s*")
+INVENTORY_TABLE = re.compile(
+    r"(?=.*顺序)(?=.*(?:原编号|导读补号|编号与跳转|原编号与跳转))(?=.*(?:状态|面板|子图|跳转))"
+)
 REVIEW_LABEL = re.compile(
     r"^\s*(?:(?:[-+*]|\d+[.)])\s+)?(?:\*\*|__|<font\b[^>]*>)?"
     r"(" + "|".join(REVIEW_LABELS) + r")(?:</font>|\*\*|__)?\s*[:：]"
@@ -475,6 +478,11 @@ def find_tables(lines: list[Line], issues: list[Issue]) -> dict[int, int]:
         while end < len(lines) and eligible(lines[end]) and pipe_positions(table_source(lines[end])):
             end += 1
         tables[start] = end - 1
+        if INVENTORY_TABLE.search(table_source(header)):
+            issues.append(Issue(
+                start + 1, 1, "R01", "error",
+                "Keep figure/table inventory and status tables in the sidecar state, not in reading Markdown.",
+            ))
         for row in range(start, end):
             line = lines[row]
             source = table_source(line)
