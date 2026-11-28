@@ -56,14 +56,16 @@ flowchart TD
 
 | 节点 | 加载资源 |
 |---|---|
+| 阅读档位切换（`Quick` / `Standard` / `Full-Auto`） | [阅读档位](references/reading-modes.md) |
 | 原文取源与章节边界 | [分级取源](references/source-acquisition.md)、[arXiv 源码工具](scripts/fetch_arxiv_source.py)、[结构适配](references/structure-adaptation.md) |
 | 文件保存或恢复 | [文件指南](references/reading-markdown.md)、[状态管理](scripts/reading_state.py) |
 | First Time | [首次精读](references/first-read.md)、[选择与等待](references/choices-and-waiting.md)、[文件指南](references/reading-markdown.md) |
 | Second Time | [重点符号表](references/notation.md)、[正文精读](references/second-read-and-summary.md)。正文有算法时必读 [Algorithm 详解](references/algorithms.md)，按选择加载[图表详解](references/figures-and-tables.md)与[公式推导](references/formula-derivation.md) |
 | 剩余阅读及答疑 | [补充阅读与答疑](references/second-read-and-summary.md)、[推进确认](references/choices-and-waiting.md) |
+| 官方代码对照（可选） | [代码对照](references/code-verification.md) |
 | Overall Review | [总结](references/second-read-and-summary.md)、[文件指南](references/reading-markdown.md)、[终稿校验](scripts/validate_reading_md.py) |
 
-默认从 First Time 开始，用户可明确跳读、重读、合并、调整顺序或保存安排。记录版本、当前阶段、未决问题、正文图表/公式/Algorithm 清单及覆盖、两项选择、`reading_md_path` 与初始化状态、符号表及核对状态、已讲范围与深度、待继续内容和适用的计时状态。算法清单记录编号、章节、详解状态与锚点。缺少材料或用户就当前内容追问时，处理后回到未决节点。恢复时先查对话与已有文件，仍无法确定才简短确认。
+默认采用 `Standard` 档位并从 First Time 开始，用户可随时指定 `Quick` 快筛或 `Full-Auto` 一键全通、提供官方代码仓库触发可选代码对照，或明确跳读、重读、合并、调整顺序与保存安排。记录版本、当前阶段、未决问题、正文图表/公式/Algorithm 清单及覆盖、两项选择、`reading_md_path` 与初始化状态、符号表及核对状态、已讲范围与深度、待继续内容和适用的计时状态。算法清单记录编号、章节、详解状态与锚点。缺少材料或用户就当前内容追问时，处理后回到未决节点。恢复时先查对话与已有文件，仍无法确定才简短确认。
 
 ## 阶段与结束条件
 
