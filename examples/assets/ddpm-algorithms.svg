@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="374" viewBox="0 0 960 374" role="img" aria-labelledby="title desc">
+  <title id="title">DDPM 训练与采样双算法流程（Denoising Diffusion Probabilistic Models）</title>
+  <desc id="desc">依据 Ho 等人 NeurIPS 2020 论文原文记号绘制的 Algorithm 1（Training）与 Algorithm 2（Sampling）双栏结构图，展示噪声预测网络 ε_θ 如何衔接前向加噪训练与 T 步串行反向采样。</desc>
+  <defs>
+    <marker id="arrow-bridge" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5L8.5 5L1 8.5Z" fill="#b44d2c"/>
+    </marker>
+  </defs>
+  <style>
+    .serif{font-family:Georgia,"Times New Roman",serif;fill:#173b42}
+    .sans{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;fill:#173b42}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .eq{font-family:"Cambria Math",Georgia,"Times New Roman",serif;font-size:12px;fill:#173b42}
+    .pill-txt{fill:#fffdf8}
+    .muted{fill:#526c6c}
+    .step{font-size:12.5px;fill:#173b42}
+  </style>
+
+  <rect x=".5" y=".5" width="959" height="373" rx="12" fill="#f5f2e9" stroke="#cdd8d2"/>
+
+  <text x="28" y="40" class="serif" font-size="22">Denoising Diffusion Probabilistic Models</text>
+  <text x="448" y="40" class="sans muted" font-size="14">· 正文双算法结构（Algorithm 1 &amp; 2）</text>
+  <path d="M28 56H932" stroke="#d5dfd9"/>
+
+  <!-- Left Card: Algorithm 1 Training -->
+  <g transform="translate(28 74)">
+    <rect width="408" height="246" rx="10" fill="#fffdf8" stroke="#8fb3a8"/>
+    <rect x="0" y="0" width="408" height="40" rx="10" fill="#e6f2ed"/>
+    <rect x="0" y="28" width="408" height="12" fill="#e6f2ed"/>
+    <line x1="0" y1="40" x2="408" y2="40" stroke="#c3dad1"/>
+    <text x="16" y="26" class="mono" font-size="13.5" font-weight="700" fill="#b44d2c">Algorithm1:</text>
+    <text x="108" y="26" class="sans" font-size="13.5" font-weight="600">Training（噪声预测训练）</text>
+
+    <g transform="translate(16 60)">
+      <circle cx="9" cy="6" r="9" fill="#e6f2ed"/>
+      <text x="9" y="10" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#173b42">1</text>
+      <text x="26" y="10" class="sans step">从数据分布抽取干净样本 x<tspan font-size="9" dy="2.5">0</tspan><tspan dy="-2.5"> ~ q(x</tspan><tspan font-size="9" dy="2.5">0</tspan><tspan dy="-2.5">)</tspan></text>
+
+      <circle cx="9" cy="39" r="9" fill="#e6f2ed"/>
+      <text x="9" y="43" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#173b42">2</text>
+      <text x="26" y="43" class="sans step">均匀采样时间步 t ~ Uniform({1, …, T})</text>
+
+      <circle cx="9" cy="72" r="9" fill="#e6f2ed"/>
+      <text x="9" y="76" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#173b42">3</text>
+      <text x="26" y="76" class="sans step">抽取高斯噪声 ε ~ N(0, I)（与 x<tspan font-size="9" dy="2.5">0</tspan><tspan dy="-2.5"> 同形）</tspan></text>
+
+      <circle cx="9" cy="105" r="9" fill="#faefd9"/>
+      <text x="9" y="109" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#b44d2c">4</text>
+      <text x="26" y="109" class="sans step" font-weight="600">梯度下降更新参数 θ：</text>
+      <rect x="24" y="118" width="352" height="30" rx="6" fill="#f5f2e9" stroke="#dde5e1"/>
+      <text x="200" y="137" text-anchor="middle" class="eq">∇<tspan font-size="8.5" dy="2.5">θ</tspan><tspan dy="-2.5"> ‖ ε − ε</tspan><tspan font-size="8.5" dy="2.5">θ</tspan><tspan dy="-2.5">(√ᾱ</tspan><tspan font-size="8.5" dy="2.5">t</tspan><tspan dy="-2.5"> x</tspan><tspan font-size="8.5" dy="2.5">0</tspan><tspan dy="-2.5"> + √(1 − ᾱ</tspan><tspan font-size="8.5" dy="2.5">t</tspan><tspan dy="-2.5">) ε, t) ‖²</tspan></text>
+
+      <circle cx="9" cy="166" r="9" fill="#e6f2ed"/>
+      <text x="9" y="170" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#173b42">5</text>
+      <text x="26" y="170" class="sans step">重复采样与更新直至收敛，得到 ε<tspan font-size="9" dy="2.5">θ</tspan></text>
+    </g>
+  </g>
+
+  <!-- Bridge arrow -->
+  <line x1="436" y1="197" x2="520" y2="197" stroke="#b44d2c" stroke-width="2.2" marker-end="url(#arrow-bridge)"/>
+  <rect x="442" y="165" width="76" height="22" rx="11" fill="#b44d2c"/>
+  <text x="480" y="180" text-anchor="middle" class="sans pill-txt" font-size="11.5" font-weight="600">输出 ε<tspan font-size="8.5" dy="2">θ</tspan></text>
+
+  <!-- Right Card: Algorithm 2 Sampling -->
+  <g transform="translate(524 74)">
+    <rect width="408" height="246" rx="10" fill="#fffdf8" stroke="#97adc2"/>
+    <rect x="0" y="0" width="408" height="40" rx="10" fill="#ebf0f6"/>
+    <rect x="0" y="28" width="408" height="12" fill="#ebf0f6"/>
+    <line x1="0" y1="40" x2="408" y2="40" stroke="#c8d6e3"/>
+    <text x="16" y="26" class="mono" font-size="13.5" font-weight="700" fill="#173b42">Algorithm2:</text>
+    <text x="108" y="26" class="sans" font-size="13.5" font-weight="600">Sampling（T 步反向采样）</text>
+
+    <g transform="translate(16 60)">
+      <circle cx="9" cy="6" r="9" fill="#ebf0f6"/>
+      <text x="9" y="10" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#173b42">1</text>
+      <text x="26" y="10" class="sans step">从标准高斯噪声初始化 x<tspan font-size="9" dy="2.5">T</tspan><tspan dy="-2.5"> ~ N(0, I)</tspan></text>
+
+      <circle cx="9" cy="39" r="9" fill="#ebf0f6"/>
+      <text x="9" y="43" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#173b42">2</text>
+      <text x="26" y="43" class="sans step">逆序循环 t = T, …, 1（每步依赖前态）</text>
+
+      <circle cx="9" cy="72" r="9" fill="#ebf0f6"/>
+      <text x="9" y="76" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#173b42">3</text>
+      <text x="26" y="76" class="sans step">分支：t &gt; 1 采样 z ~ N(0, I)；t = 1 令 z = 0</text>
+
+      <circle cx="9" cy="105" r="9" fill="#faefd9"/>
+      <text x="9" y="109" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#b44d2c">4</text>
+      <text x="26" y="109" class="sans step" font-weight="600">计算反向均值并加噪更新 x<tspan font-size="9" dy="2.5">t−1</tspan><tspan dy="-2.5">：</tspan></text>
+      <rect x="24" y="118" width="352" height="30" rx="6" fill="#f5f2e9" stroke="#dde5e1"/>
+      <text x="200" y="137" text-anchor="middle" class="eq">x<tspan font-size="8.5" dy="2.5">t−1</tspan><tspan dy="-2.5"> = (1/√α</tspan><tspan font-size="8.5" dy="2.5">t</tspan><tspan dy="-2.5">)(x</tspan><tspan font-size="8.5" dy="2.5">t</tspan><tspan dy="-2.5"> − (1−α</tspan><tspan font-size="8.5" dy="2.5">t</tspan><tspan dy="-2.5">)/√(1−ᾱ</tspan><tspan font-size="8.5" dy="2.5">t</tspan><tspan dy="-2.5">)·ε</tspan><tspan font-size="8.5" dy="2.5">θ</tspan><tspan dy="-2.5">(x</tspan><tspan font-size="8.5" dy="2.5">t</tspan><tspan dy="-2.5">, t)) + σ</tspan><tspan font-size="8.5" dy="2.5">t</tspan><tspan dy="-2.5"> z</tspan></text>
+
+      <circle cx="9" cy="166" r="9" fill="#ebf0f6"/>
+      <text x="9" y="170" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#173b42">5</text>
+      <text x="26" y="170" class="sans step">完成 t = 1 更新后返回生成样本 x<tspan font-size="9" dy="2.5">0</tspan></text>
+    </g>
+  </g>
+
+  <path d="M28 336H932" stroke="#d5dfd9"/>
+  <text x="28" y="358" class="sans muted" font-size="12">注：严格保留 DDPM（NeurIPS 2020）原文记号；训练可随机步并行采样，生成需串行执行 T 次噪声预测。</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="156" viewBox="0 0 960 156" role="img" aria-labelledby="title desc">
+  <title id="title">Staged Paper Reading v2 Highlights</title>
+  <desc id="desc">Four core pillars: three reading modes (Quick, Standard, Full-Auto), arXiv .tex first tiered acquisition, deterministic R01-R12 checks with Sidecar state, and zero external dependencies with 77 offline tests.</desc>
+  <style>
+    .serif{font-family:Georgia,"Times New Roman",serif}
+    .sans{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .title{font-size:16px;font-weight:700;fill:#173b42}
+    .body{font-size:11.2px;fill:#526c6c}
+    .num{font-size:11px;font-weight:600;fill:#8fa9a4}
+  </style>
+  <rect x=".5" y=".5" width="959" height="155" rx="12" fill="#f5f2e9" stroke="#cdd8d2"/>
+
+  <g transform="translate(24 16)">
+    <rect width="216" height="124" rx="8" fill="#fffdf8" stroke="#d5dfd9"/>
+    <rect x="16" y="18" width="28" height="2.5" rx="1.25" fill="#b44d2c"/>
+    <text x="200" y="22" text-anchor="end" class="mono num">01</text>
+    <text x="16" y="52" class="serif title">3 Reading Modes</text>
+    <text x="16" y="78" class="sans body">Quick screen upgrades in place</text>
+    <text x="16" y="99" class="sans body">Standard &amp; Full-Auto, full depth</text>
+  </g>
+
+  <g transform="translate(256 16)">
+    <rect width="216" height="124" rx="8" fill="#fffdf8" stroke="#d5dfd9"/>
+    <rect x="16" y="18" width="28" height="2.5" rx="1.25" fill="#b44d2c"/>
+    <text x="200" y="22" text-anchor="end" class="mono num">02</text>
+    <text x="16" y="52" class="serif title">arXiv .tex First</text>
+    <text x="16" y="78" class="sans body">Pinned .tex for exact math</text>
+    <text x="16" y="99" class="sans body">PDF visual fallback included</text>
+  </g>
+
+  <g transform="translate(488 16)">
+    <rect width="216" height="124" rx="8" fill="#fffdf8" stroke="#d5dfd9"/>
+    <rect x="16" y="18" width="28" height="2.5" rx="1.25" fill="#b44d2c"/>
+    <text x="200" y="22" text-anchor="end" class="mono num">03</text>
+    <text x="16" y="52" class="serif title">R01–R12 Checks</text>
+    <text x="16" y="78" class="sans body">Stdlib format, math &amp; anchor lint</text>
+    <text x="16" y="99" class="sans body">Sidecar JSON tracks coverage</text>
+  </g>
+
+  <g transform="translate(720 16)">
+    <rect width="216" height="124" rx="8" fill="#fffdf8" stroke="#d5dfd9"/>
+    <rect x="16" y="18" width="28" height="2.5" rx="1.25" fill="#b44d2c"/>
+    <text x="200" y="22" text-anchor="end" class="mono num">04</text>
+    <text x="16" y="52" class="serif title">Zero External Deps</text>
+    <text x="16" y="78" class="sans body">Built-in crisp writing principles</text>
+    <text x="16" y="99" class="sans body">Code check &amp; 77 offline tests</text>
+  </g>
+</svg>

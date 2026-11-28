@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to `staged-paper-reading` are documented in this file.
+
+## [2.0.0] - 2026-11-28
+
+### Architecture & Token Efficiency
+- Consolidated scattered formatting, lifecycle, and workflow constraints into Single Source of Truth (SSOT) references with 1-level-deep links from `SKILL.md`.
+- Reduced `skills/staged-paper-reading/SKILL.md` from 13,585 chars (192 lines) to **4,329 chars (80 lines)** (-68.1% chars), and reduced total runtime Markdown across the original 11 files by **-49.1%** (overall 14-file runtime Markdown is 24,819 chars, -35.4% vs v1).
+- Decoupled external `anti-defensive-writing` hard dependency by embedding 6 concise technical writing principles directly in `SKILL.md` (external skill remains optional).
+- Upgraded remaining-read / Q&A pacing to **explicit confirmation with quick replies by default**, limiting 60-second auto-timeout to hosts with interruptible async wakeup.
+
+### Deterministic Tooling & Execution Mechanics (Python 3.10+ Stdlib)
+- Added `skills/staged-paper-reading/scripts/validate_reading_md.py`: deterministic `R01`–`R12` format, math-delimiter, emphasis-isolation, table-pipe, page-ban, anchor-integrity, and Sidecar coverage checks plus safe `--fix` repair.
+- Added `skills/staged-paper-reading/scripts/reading_state.py`: external Sidecar JSON state CLI (`init`, `show`, `update`, `upsert-item`, `check-coverage`) with cross-platform file locking and atomic writes, keeping reading Markdown free of frontmatter.
+- Added `skills/staged-paper-reading/scripts/fetch_arxiv_source.py` and `references/source-acquisition.md`: version-pinned arXiv `.tex` source fetching with Tar-Slip / symlink / Windows reserved-name guards, offline `--dry-run`, and main/macro `.tex` discovery.
+- Formalized incremental module-by-module writing for `Second Time` to prevent long-output degradation.
+
+### Reading Experience & Verification
+- Added `references/reading-modes.md`: `Standard` (default), `Quick` triage with in-place upgrade to `Standard`, and `Full-Auto` end-to-end mode with undecided-choice guards.
+- Added `references/code-verification.md`: optional read-only 6-dimension comparison against official paper repositories with strict paper-vs-code attribution.
+- Added offline regression suite `evals/` (`cases.json` covering 6 key scenarios, 17 valid/invalid fixtures covering `R01`–`R12`, `evals/run_eval_checks.py`) and 77 offline unit tests under `tests/`.
+- Aligned `examples/attention-is-all-you-need.md` with original Eq. (1) notation (removing invented helper symbols) and added `examples/algorithm-snippet.md` demonstrating DDPM `Algorithm 1` & `Algorithm 2`.
+- Refreshed repository presentation with bilingual `README.md` / `README.en.md`, unified editorial SVG diagrams, and GitHub Actions CI.
+
+## [0.2.0] - 2026-10-28
+
+- Made detailed walkthrough of every body `Algorithm` (including experimental sections) mandatory in `Second Time` with intra-file anchor links.
+- Enforced strict original-paper notation preservation (prohibiting invented helper symbols or aliases).
+- Simplified workflow to three main stages (`First Time`, `Second Time`, `Overall Review`) writing cumulatively into one complete reading Markdown file (retiring legacy `First Time Part 2` and separate concise notes).

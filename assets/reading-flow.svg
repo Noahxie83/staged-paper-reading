@@ -1,53 +1,77 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="356" viewBox="0 0 960 356" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="372" viewBox="0 0 960 372" role="img" aria-labelledby="title desc">
   <title id="title">从论文到完整阅读记录</title>
-  <desc id="desc">支持 Quick、Standard、Full-Auto 阅读档位：First Time 精读标题、摘要与结论，Second Time 先整理符号再精读正文与全部正文算法并按选择详解图表与公式，Overall Review 总结贡献、证据和边界。各阶段、答疑与可选代码对照始终写入同一份 Markdown 并自动校验。动画播放一次，减少动态效果模式显示完整静态内容。</desc>
+  <desc id="desc">支持 Quick、Standard、Full-Auto 阅读档位：First Time 精读标题、摘要与结论，Second Time 先整理符号再分模块精读正文与全部正文算法并按选择详解图表与公式，Overall Review 总结贡献、证据和边界。各阶段、答疑与可选代码对照始终写入同一份 Markdown，Sidecar 状态同步跟踪并经 R01–R12 自动校验。动画播放一次，减少动态效果模式显示完整静态内容。</desc>
   <style>
-    text{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;fill:#173b42}
+    text{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;fill:#173b42}
     .serif{font-family:Georgia,"Times New Roman",serif}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
     .muted{fill:#526c6c}
     .trace{fill:none;stroke:#b44d2c;stroke-width:2;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:0;animation:connect 1.1s ease both}
-    .first{animation-delay:.3s}.second{animation-delay:1.9s}.third{animation-delay:3.5s}
+    .first{animation-delay:.3s}.second{animation-delay:1.8s}.third{animation-delay:3.3s}
     .ink{opacity:1;animation:write .7s ease both}
-    .note-first{animation-delay:1s}.note-second{animation-delay:2.6s}.note-third{animation-delay:4.2s}
-    .finish{opacity:1;animation:write .8s ease 5s both}
+    .note-first{animation-delay:.95s}.note-second{animation-delay:2.45s}.note-third{animation-delay:3.95s}
+    .finish{opacity:1;animation:write .8s ease 4.7s both}
     @keyframes connect{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
     @keyframes write{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
     @media(prefers-reduced-motion:reduce){.trace,.ink,.finish{animation:none;transform:none;opacity:1;stroke-dashoffset:0}}
   </style>
-  <rect width="960" height="356" rx="12" fill="#f5f2e9"/>
-  <text x="36" y="52" class="serif" font-size="32">Read. Connect. Keep.</text>
-  <text x="36" y="79" class="muted" font-size="15">支持 Quick / Standard / Full-Auto，各阶段完整解释汇入同一份阅读记录。</text>
+  <rect x=".5" y=".5" width="959" height="371" rx="12" fill="#f5f2e9" stroke="#cdd8d2"/>
+
+  <text x="36" y="48" class="serif" font-size="30">Read. Connect. Keep.</text>
+  <text x="36" y="75" class="muted" font-size="14.5">支持 Quick / Standard / Full-Auto，各阶段完整解释持续汇入同一份阅读记录。</text>
+
   <g>
-    <text x="36" y="137" class="serif" font-size="23">First Time</text>
-    <text x="36" y="161" class="muted" font-size="14">标题、摘要与结论精读</text>
-    <text x="36" y="210" class="serif" font-size="23">Second Time</text>
-    <text x="36" y="234" class="muted" font-size="14">正文精读与算法详解，图表公式按需展开</text>
-    <text x="36" y="283" class="serif" font-size="23">Overall Review</text>
-    <text x="36" y="307" class="muted" font-size="14">贡献、证据与适用边界</text>
+    <rect x="36" y="114" width="28" height="20" rx="5" fill="#e6efeb"/>
+    <text x="50" y="128" text-anchor="middle" class="mono" font-size="11" font-weight="600">01</text>
+    <text x="74" y="131" class="serif" font-size="22">First Time</text>
+    <text x="36" y="156" class="muted" font-size="13.5">标题、作者、逐句摘要与结论精读</text>
+
+    <rect x="36" y="191" width="28" height="20" rx="5" fill="#e6efeb"/>
+    <text x="50" y="205" text-anchor="middle" class="mono" font-size="11" font-weight="600">02</text>
+    <text x="74" y="208" class="serif" font-size="22">Second Time</text>
+    <text x="36" y="233" class="muted" font-size="13.5">符号表、正文精读与算法详解，图表公式按需</text>
+
+    <rect x="36" y="268" width="28" height="20" rx="5" fill="#e6efeb"/>
+    <text x="50" y="282" text-anchor="middle" class="mono" font-size="11" font-weight="600">03</text>
+    <text x="74" y="285" class="serif" font-size="22">Overall Review</text>
+    <text x="36" y="310" class="muted" font-size="13.5">六项证据总结、适用边界与延伸方向</text>
   </g>
-  <g fill="none" stroke="#d8dfd8" stroke-width="1.2">
-    <path d="M308 140H382C462 140 450 166 516 166H591"/>
-    <path d="M308 213H591"/>
-    <path d="M308 286H382C462 286 450 260 516 260H591"/>
+
+  <g fill="none" stroke="#d5dfd9" stroke-width="1.3">
+    <path d="M332 132H404C476 132 468 164 532 164H585"/>
+    <path d="M332 209H585"/>
+    <path d="M332 286H404C476 286 468 256 532 256H585"/>
   </g>
-  <path class="trace first" d="M308 140H382C462 140 450 166 516 166H591"/>
-  <path class="trace second" d="M308 213H591"/>
-  <path class="trace third" d="M308 286H382C462 286 450 260 516 260H591"/>
-  <rect x="591" y="104" width="333" height="216" rx="8" fill="#fffdf8" stroke="#aabbb4"/>
-  <path d="M591 146H924" stroke="#d8dfd8"/>
-  <text x="611" y="132" font-size="15" font-weight="600">reading.md</text>
-  <text x="901" y="132" text-anchor="end" class="muted" font-size="12">同一份文件 · 自动校验</text>
+  <path class="trace first" d="M332 132H404C476 132 468 164 532 164H585"/>
+  <path class="trace second" d="M332 209H585"/>
+  <path class="trace third" d="M332 286H404C476 286 468 256 532 256H585"/>
+  <g fill="#b44d2c">
+    <circle cx="332" cy="132" r="3"/>
+    <circle cx="332" cy="209" r="3"/>
+    <circle cx="332" cy="286" r="3"/>
+  </g>
+
+  <rect x="585" y="102" width="339" height="218" rx="9" fill="#fffdf8" stroke="#a6bab3"/>
+  <path d="M585 144H924" stroke="#dde5e1"/>
+  <text x="605" y="129" class="mono" font-size="14" font-weight="600">reading.md</text>
+  <rect x="786" y="114" width="120" height="21" rx="10.5" fill="#e8f1ed"/>
+  <text x="846" y="128.5" text-anchor="middle" font-size="11" font-weight="600" fill="#173b42">R01–R12 自动校验</text>
+
   <g class="ink note-first">
-    <text x="611" y="172" font-size="14"># First Time</text>
-    <path d="M611 183H878M611 190H813" stroke="#b9c8c1" stroke-width="2"/>
+    <text x="605" y="170" class="mono" font-size="13.5"># First Time</text>
+    <path d="M605 181H882M605 188H814" stroke="#bdccc5" stroke-width="2" stroke-linecap="round"/>
   </g>
   <g class="ink note-second">
-    <text x="611" y="221" font-size="14"># Second Time</text>
-    <path d="M611 232H878M611 239H849" stroke="#b9c8c1" stroke-width="2"/>
+    <text x="605" y="218" class="mono" font-size="13.5"># Second Time</text>
+    <path d="M605 229H882M605 236H854" stroke="#bdccc5" stroke-width="2" stroke-linecap="round"/>
   </g>
   <g class="ink note-third">
-    <text x="611" y="270" font-size="14"># Overall Review</text>
-    <path d="M611 281H878M611 288H828" stroke="#b9c8c1" stroke-width="2"/>
+    <text x="605" y="266" class="mono" font-size="13.5"># Overall Review</text>
+    <path d="M605 277H882M605 284H830" stroke="#bdccc5" stroke-width="2" stroke-linecap="round"/>
   </g>
-  <text x="924" y="342" text-anchor="end" class="finish muted" font-size="12">每轮答疑与代码对照也保存在这里，自动校验后交付。</text>
+
+  <rect x="605" y="296" width="300" height="16" rx="4" fill="#f5f2e9"/>
+  <text x="613" y="308" class="mono muted" font-size="10.5">sidecar: .staged-reading-state/&lt;stem&gt;.json</text>
+
+  <text x="924" y="347" text-anchor="end" class="finish muted" font-size="12.5">每轮答疑与可选代码对照也保存在同一文件，校验通过后交付。</text>
 </svg>
