@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "paper": {
+    "title": "Calibrating a Drift Detector",
+    "version": "合成评测材料",
+    "source_type": "text",
+    "source_ref": "完整本地合成材料"
+  },
+  "reading_md_path": "{{READING_MD_PATH}}",
+  "initialized": true,
+  "mode": "standard",
+  "stage": "completed",
+  "choices": {
+    "figures_tables": "no",
+    "formulas": "no",
+    "remaining": "no"
+  },
+  "skipped_groups": [],
+  "pending_questions": [],
+  "notation": {
+    "status": "done",
+    "count": 5
+  },
+  "inventory": {
+    "sections": [
+      {
+        "id": "method",
+        "title": "Method",
+        "scope": "body_non_exp",
+        "status": "done"
+      },
+      {
+        "id": "evaluation_protocol",
+        "title": "Evaluation Protocol",
+        "scope": "experiment",
+        "status": "skipped"
+      },
+      {
+        "id": "code_verification",
+        "title": "Code Verification",
+        "scope": "body_non_exp",
+        "status": "done"
+      }
+    ],
+    "figures_tables": [
+      {
+        "id": "Fig1",
+        "scope": "body",
+        "status": "skipped",
+        "anchor": "fig1",
+        "subfigures": []
+      }
+    ],
+    "formulas": [
+      {
+        "id": "eq1",
+        "scope": "body",
+        "status": "skipped",
+        "kind": "definition",
+        "location": "§2 阈值判定"
+      },
+      {
+        "id": "eq2",
+        "scope": "body",
+        "status": "skipped",
+        "kind": "empirical",
+        "location": "§3 误报率"
+      }
+    ],
+    "algorithms": [
+      {
+        "id": "Algorithm1",
+        "scope": "body",
+        "status": "done",
+        "section": "Method",
+        "anchor": "algorithm1"
+      },
+      {
+        "id": "Algorithm2",
+        "scope": "body",
+        "status": "done",
+        "section": "Evaluation Protocol",
+        "anchor": "algorithm2"
+      }
+    ]
+  },
+  "updated_at": "2026-11-28T00:00:00Z"
+}

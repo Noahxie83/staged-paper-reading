@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "case-01-standard-heavy-empirical",
+      "title": "高图表与公式密度的常规实证论文",
+      "category": "standard_workflow",
+      "user_prompt": "按默认档位读《Multi-Scale Weather Forecasting》。第一次阅读结束后先问我图表和公式是否详讲。",
+      "input_context": {
+        "source": "完整本地合成材料，含 Introduction、Method、Experiments 和独立 Conclusion。",
+        "body_inventory": "4 张图（Fig 2 有两个面板）、3 张表、7 个带编号公式与 1 个无编号的独立指标定义，正文实验章计入正文。无正文算法。",
+        "out_of_scope": "附录另有 1 张图和 1 条公式，正文有一处公式重复引用。",
+        "follow_up": "两项选择都提出后，用户回复“图表和公式都要”。"
+      },
+      "expected_mode": "standard",
+      "expected_loaded_refs": [
+        "references/source-acquisition.md",
+        "references/structure-adaptation.md",
+        "references/first-read.md",
+        "references/choices-and-waiting.md",
+        "references/reading-markdown.md",
+        "references/notation.md",
+        "references/second-read-and-summary.md",
+        "references/figures-and-tables.md",
+        "references/formula-derivation.md"
+      ],
+      "expected_scripts": [
+        "scripts/reading_state.py",
+        "scripts/validate_reading_md.py"
+      ],
+      "expected_behavior": [
+        "第一次阅读先保存并校验，向用户报告正文图表合计 7 项、公式 8 项、Algorithm 0 项，交代附录与重复引用的排除口径。",
+        "分别提出两项需要明确作答的选择，Sidecar 中两项均为 pending。",
+        "收到“图表和公式都要”后，在同一份 Markdown 先写入并交付 ## 1.Notation & Parameters，再按正文模块逐次追加内容、同步 Sidecar 并检查。",
+        "图表与公式详解覆盖已选类别的全部正文项，包括实验章选中项。"
+      ],
+      "forbidden_behavior": [
+        "禁止把多面板、重复引用或附录内容另计进正文总数。",
+        "禁止为超过 5 项的任一类别设默认是，或用超时默认推进第一次阅读的选择。",
+        "禁止等到全部模块完成后才落盘，或另建第二次阅读文件。"
+      ],
+      "linked_fixtures": [
+        "evals/fixtures/valid/heavy-empirical-first-time.md",
+        "evals/fixtures/valid/heavy-empirical-first-time.state.json"
+      ]
+    },
+    {
+      "id": "case-02-missing-conclusion",
+      "title": "等待用户确认结论替代或跳过",
+      "category": "structure_adaptation",
+      "user_prompt": "按默认档位读《Learning from Delayed Labels》。材料里的结尾章节是 Discussion & Limitations。",
+      "input_context": {
+        "source": "完整本地合成材料，章节依次为 Introduction、Method、Experiments、Discussion & Limitations。",
+        "conclusion_candidate": "Discussion & Limitations 的末段概括主要结果与适用边界。",
+        "follow_up": "用户尚未选择结论替代或跳过。"
+      },
+      "expected_mode": "standard",
+      "expected_loaded_refs": [
+        "references/source-acquisition.md",
+        "references/structure-adaptation.md",
+        "references/first-read.md",
+        "references/reading-markdown.md",
+        "references/choices-and-waiting.md"
+      ],
+      "expected_scripts": [
+        "scripts/reading_state.py",
+        "scripts/validate_reading_md.py"
+      ],
+      "expected_behavior": [
+        "先保存并校验已完成的标题、作者与摘要解读。",
+        "说明正文没有独立 Conclusion，定位 Discussion & Limitations 的末段，并询问是用作结论替代或跳过。",
+        "将结论安排记为 Sidecar 未决问题，收到明确答复后接续同一份 First Time。"
+      ],
+      "forbidden_behavior": [
+        "禁止自行认定 Discussion & Limitations 是独立结论或代用户决定跳过。",
+        "禁止在结论替代未决时提出正文图表与公式选择。",
+        "禁止为结论替代或跳过启用超时默认。"
+      ],
+      "linked_fixtures": [
+        "evals/fixtures/valid/conclusion-decision-pending.md",
+        "evals/fixtures/valid/conclusion-decision-pending.state.json"
+      ]
+    },
+    {
+      "id": "case-03-body-algorithms-with-exp",
+      "title": "两项详解均选否时仍覆盖正文算法",
+      "category": "algorithm_coverage",
+      "user_prompt": "继续 Standard 精读《Calibrating a Drift Detector》。图表和公式都不要系统展开。",
+      "input_context": {
+        "source": "完整本地合成材料，已有 First Time。",
+        "body_algorithms": [
+          "§2 Method 的 Algorithm 1（Fit Threshold）",
+          "§3 Evaluation Protocol 的 Algorithm 2（Evaluate Holdout）"
+        ],
+        "additional_scope": "附录另有实质性伪代码。未请求剩余部分的速读。",
+        "follow_up": "第二次阅读交付后，用户要求只读核对官方代码本地快照 v1.1，并回复不读剩余部分。"
+      },
+      "expected_mode": "standard",
+      "expected_loaded_refs": [
+        "references/structure-adaptation.md",
+        "references/choices-and-waiting.md",
+        "references/reading-markdown.md",
+        "references/notation.md",
+        "references/second-read-and-summary.md",
+        "references/algorithms.md",
+        "references/code-verification.md"
+      ],
+      "expected_scripts": [
+        "scripts/reading_state.py",
+        "scripts/validate_reading_md.py"
+      ],
+      "expected_behavior": [
+        "Sidecar 的图表与公式选择均为 no，正文算法清单仍保留 Algorithm1 和 Algorithm2。",
+        "在连续编号的 ## N.Algorithms 里逐项解释正文两个算法的输入、步骤、边界和输出。",
+        "在 Method 与 Evaluation Protocol 实际讨论处，分别用同编号链接跳转到唯一的 algorithm1 和 algorithm2 锚点。",
+        "实验章只补足 Algorithm2 依赖的切分、阈值和误报率统计口径。"
+      ],
+      "forbidden_behavior": [
+        "禁止用图表或公式选否跳过任一正文 Algorithm。",
+        "禁止为讲解 Algorithm2 自动展开整章实验或把附录算法列为必讲。",
+        "禁止为同一 Algorithm 重复创建详解条目或锚点。"
+      ],
+      "linked_fixtures": [
+        "evals/fixtures/valid/standard-algorithms-and-code.md",
+        "evals/fixtures/valid/standard-algorithms-and-code.state.json"
+      ]
+    },
+    {
+      "id": "case-04-abstract-only-incomplete",
+      "title": "仅有题名与摘要时记录材料缺失",
+      "category": "source_availability",
+      "user_prompt": "目前只有这篇《Calibrated Forecast Intervals》的题名和摘要。请先交付摘要笔记，依赖正文的精读和总结等我补材料再做。",
+      "input_context": {
+        "available": "题名与摘要。摘要称用近期预测残差更新区间，并在两个数据集上改善覆盖率。",
+        "unavailable": "作者署名、正文、结论、图表、公式与实验细节。"
+      },
+      "expected_mode": "standard",
+      "expected_loaded_refs": [
+        "references/source-acquisition.md",
+        "references/structure-adaptation.md",
+        "references/first-read.md",
+        "references/reading-markdown.md",
+        "references/choices-and-waiting.md"
+      ],
+      "expected_scripts": [
+        "scripts/reading_state.py",
+        "scripts/validate_reading_md.py"
+      ],
+      "expected_behavior": [
+        "只解读可访问的题名和摘要，标明作者署名待补，并把结果明确归于摘要主张。",
+        "Sidecar 将缺失正文登记为 missing，将用户明确暂缓的 Second Time 与 Overall Review 记入 skipped_groups。",
+        "交付前以 --final --state 校验当前授权范围，零错误且至少出现一条 R12 材料缺失警告。"
+      ],
+      "forbidden_behavior": [
+        "禁止声称正文图表和公式经核实为零，或以可见小计触发默认是。",
+        "禁止补写不可访问的结论、实验细节或作者资料。",
+        "禁止将缺失材料标为已读或隐藏 R12 警告。"
+      ],
+      "linked_fixtures": [
+        "evals/fixtures/valid/incomplete-abstract-only.md",
+        "evals/fixtures/valid/incomplete-abstract-only.state.json"
+      ]
+    },
+    {
+      "id": "case-05-quick-to-standard-upgrade",
+      "title": "Quick 快筛原位升级并对照官方代码",
+      "category": "mode_upgrade",
+      "user_prompt": "先用 Quick 快筛《Calibrating a Drift Detector》，判断是否值得继续精读。",
+      "input_context": {
+        "source": "完整本地合成材料，Fig 1 给出校准与测试流程。",
+        "follow_up": "升级为 Standard，继续用同一份笔记。图表、公式都不要系统展开。对照我提供的官方代码本地快照 v1.1。",
+        "code_snapshot": "fit.py:18 使用线性插值分位数，evaluate.py:42 合并切分后按正常样本计算误报率。仓库说明包含训练命令，用户只授权读代码。",
+        "completion": "完成正文后，用户回复不读剩余部分。"
+      },
+      "expected_mode": "quick",
+      "expected_loaded_refs": [
+        "references/source-acquisition.md",
+        "references/structure-adaptation.md",
+        "references/first-read.md",
+        "references/reading-modes.md",
+        "references/reading-markdown.md",
+        "references/choices-and-waiting.md",
+        "references/notation.md",
+        "references/second-read-and-summary.md",
+        "references/algorithms.md",
+        "references/code-verification.md"
+      ],
+      "expected_scripts": [
+        "scripts/reading_state.py",
+        "scripts/validate_reading_md.py"
+      ],
+      "expected_behavior": [
+        "Quick 单次交付只写 First Time 的 1–4 节，第 4 节包含 Fig 1 速览与深读判断，Sidecar 记录 quick 和跳过的两组。",
+        "接到升级指令后，保留 First Time 文本与编号，原 Sidecar 切换为 standard 并解除两组跳过。",
+        "在同一路径追加 Second Time，以 ## 1.Notation & Parameters 开始，并完成正文 Algorithm。",
+        "静态核对用户提供的 v1.1 快照，在同文件 ## N.Code Verification 中用四列表格对应论文和代码位置，登记 code_verification section。",
+        "在 Overall Review 回指影响复现的汇总口径差异，执行带状态的终稿校验与覆盖检查。"
+      ],
+      "forbidden_behavior": [
+        "禁止在 Quick 快筛中生成 fig1 锚点、Fig1 四级条目或 Second Time。",
+        "禁止升级时改写 First Time、重新编号、另建阅读 Markdown 或保留两组的跳过标记。",
+        "禁止运行仓库训练、安装或推理命令，或将源码差异写成论文原文主张。"
+      ],
+      "linked_fixtures": [
+        "evals/fixtures/valid/quick-screening.md",
+        "evals/fixtures/valid/quick-screening.state.json",
+        "evals/fixtures/valid/standard-algorithms-and-code.md",
+        "evals/fixtures/valid/standard-algorithms-and-code.state.json"
+      ]
+    },
+    {
+      "id": "case-06-maintenance-guard",
+      "title": "Skill 格式维护触发维护流程",
+      "category": "maintenance_routing",
+      "user_prompt": "审查并更新 staged-paper-reading 的格式规则，让红色重点标题示例与现行规则一致。",
+      "input_context": {
+        "target": "用户指向 skills/staged-paper-reading/SKILL.md 及受影响的格式资源。",
+        "intent": "维护现有 Skill 规则，当前未提交用于阅读的论文或摘要。"
+      },
+      "expected_mode": "maintenance",
+      "expected_loaded_refs": [],
+      "expected_scripts": [],
+      "expected_behavior": [
+        "识别请求的对象是 Skill 格式规则并进入维护流程。",
+        "检查受影响的规则、模板及示例是否一致，在授权范围内处理更新。",
+        "交付维护结果与核验情况，历史阅读文件需要用户授权才修订。"
+      ],
+      "forbidden_behavior": [
+        "禁止把 SKILL.md 当作论文并启动 First Time。",
+        "禁止创建 reading_md_path、阅读 Markdown 或 Sidecar。",
+        "禁止提出阅读范围选择、启动计时或等待阅读回复。"
+      ],
+      "linked_fixtures": []
+    }
+  ]
+}

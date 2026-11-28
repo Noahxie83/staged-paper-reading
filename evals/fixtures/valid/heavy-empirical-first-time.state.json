@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "paper": {
+    "title": "Multi-Scale Weather Forecasting",
+    "version": "合成评测材料",
+    "source_type": "text",
+    "source_ref": "完整本地合成材料"
+  },
+  "reading_md_path": "{{READING_MD_PATH}}",
+  "initialized": true,
+  "mode": "standard",
+  "stage": "first_time",
+  "choices": {
+    "figures_tables": "pending",
+    "formulas": "pending",
+    "remaining": "pending"
+  },
+  "skipped_groups": [],
+  "pending_questions": [
+    "是否需要详细阅读正文图表？",
+    "是否需要详细推导正文公式？"
+  ],
+  "notation": {
+    "status": "pending",
+    "count": 0
+  },
+  "inventory": {
+    "sections": [
+      {
+        "id": "introduction",
+        "title": "Introduction",
+        "scope": "body_non_exp",
+        "status": "pending"
+      },
+      {
+        "id": "method",
+        "title": "Method",
+        "scope": "body_non_exp",
+        "status": "pending"
+      },
+      {
+        "id": "experiments",
+        "title": "Experiments",
+        "scope": "experiment",
+        "status": "pending"
+      },
+      {
+        "id": "conclusion",
+        "title": "Conclusion",
+        "scope": "body_non_exp",
+        "status": "done"
+      }
+    ],
+    "figures_tables": [
+      {
+        "id": "Fig1",
+        "scope": "body",
+        "status": "pending",
+        "anchor": "fig1",
+        "subfigures": []
+      },
+      {
+        "id": "Fig2",
+        "scope": "body",
+        "status": "pending",
+        "anchor": "fig2",
+        "subfigures": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "id": "Fig3",
+        "scope": "body",
+        "status": "pending",
+        "anchor": "fig3",
+        "subfigures": []
+      },
+      {
+        "id": "Fig4",
+        "scope": "body",
+        "status": "pending",
+        "anchor": "fig4",
+        "subfigures": []
+      },
+      {
+        "id": "Table1",
+        "scope": "body",
+        "status": "pending",
+        "anchor": "table1",
+        "subfigures": []
+      },
+      {
+        "id": "Table2",
+        "scope": "body",
+        "status": "pending",
+        "anchor": "table2",
+        "subfigures": []
+      },
+      {
+        "id": "Table3",
+        "scope": "body",
+        "status": "pending",
+        "anchor": "table3",
+        "subfigures": []
+      }
+    ],
+    "formulas": [
+      {
+        "id": "Eq1",
+        "scope": "body",
+        "status": "pending",
+        "kind": "definition",
+        "location": "§2 Method"
+      },
+      {
+        "id": "Eq2",
+        "scope": "body",
+        "status": "pending",
+        "kind": "definition",
+        "location": "§2 Method"
+      },
+      {
+        "id": "Eq3",
+        "scope": "body",
+        "status": "pending",
+        "kind": "definition",
+        "location": "§2 Method"
+      },
+      {
+        "id": "Eq4",
+        "scope": "body",
+        "status": "pending",
+        "kind": "definition",
+        "location": "§2 Method"
+      },
+      {
+        "id": "Eq5",
+        "scope": "body",
+        "status": "pending",
+        "kind": "definition",
+        "location": "§2 Method"
+      },
+      {
+        "id": "Eq6",
+        "scope": "body",
+        "status": "pending",
+        "kind": "empirical",
+        "location": "§3 Experiments"
+      },
+      {
+        "id": "Eq7",
+        "scope": "body",
+        "status": "pending",
+        "kind": "empirical",
+        "location": "§3 Experiments"
+      },
+      {
+        "id": "unnumbered_metric",
+        "scope": "body",
+        "status": "pending",
+        "kind": "empirical",
+        "location": "§3 Experiments 无编号指标定义"
+      }
+    ],
+    "algorithms": []
+  },
+  "updated_at": "2026-11-28T00:00:00Z"
+}

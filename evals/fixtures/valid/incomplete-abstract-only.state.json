@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "paper": {
+    "title": "Calibrated Forecast Intervals",
+    "version": "合成评测材料",
+    "source_type": "text",
+    "source_ref": "仅题名与摘要"
+  },
+  "reading_md_path": "{{READING_MD_PATH}}",
+  "initialized": true,
+  "mode": "standard",
+  "stage": "completed",
+  "choices": {
+    "figures_tables": "pending",
+    "formulas": "pending",
+    "remaining": "pending"
+  },
+  "skipped_groups": [
+    "Second Time",
+    "Overall Review"
+  ],
+  "pending_questions": [],
+  "notation": {
+    "status": "not_applicable",
+    "count": 0
+  },
+  "inventory": {
+    "sections": [
+      {
+        "id": "full_text",
+        "title": "Full Text",
+        "scope": "body_non_exp",
+        "status": "missing"
+      }
+    ],
+    "figures_tables": [],
+    "formulas": [],
+    "algorithms": []
+  },
+  "updated_at": "2026-11-28T00:00:00Z"
+}

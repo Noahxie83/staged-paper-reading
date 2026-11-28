@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "valid": [
+    {
+      "path": "valid/quick-screening.md",
+      "state_template": "valid/quick-screening.state.json",
+      "mode": "file",
+      "final": true,
+      "expected_exit": 0,
+      "check_coverage": true,
+      "expected_warnings": 0
+    },
+    {
+      "path": "valid/standard-algorithms-and-code.md",
+      "state_template": "valid/standard-algorithms-and-code.state.json",
+      "mode": "file",
+      "final": true,
+      "expected_exit": 0,
+      "check_coverage": true,
+      "expected_warnings": 0
+    },
+    {
+      "path": "valid/incomplete-abstract-only.md",
+      "state_template": "valid/incomplete-abstract-only.state.json",
+      "mode": "file",
+      "final": true,
+      "expected_exit": 0,
+      "check_coverage": true,
+      "min_warnings": 1,
+      "expected_warning_rules": [
+        "R12"
+      ]
+    },
+    {
+      "path": "valid/heavy-empirical-first-time.md",
+      "state_template": "valid/heavy-empirical-first-time.state.json",
+      "mode": "file",
+      "final": false,
+      "expected_exit": 0,
+      "check_coverage": false,
+      "expected_warnings": 0
+    },
+    {
+      "path": "valid/conclusion-decision-pending.md",
+      "state_template": "valid/conclusion-decision-pending.state.json",
+      "mode": "file",
+      "final": false,
+      "expected_exit": 0,
+      "check_coverage": false,
+      "expected_warnings": 0
+    }
+  ],
+  "invalid": [
+    {
+      "path": "invalid/r01-frontmatter.md",
+      "mode": "file",
+      "final": false,
+      "expected_exit": 1,
+      "expected_rules": [
+        "R01"
+      ],
+      "check_coverage": false
+    },
+    {
+      "path": "invalid/r02-out-of-order.md",
+      "mode": "file",
+      "final": false,
+      "expected_exit": 1,
+      "expected_rules": [
+        "R02"
+      ],
+      "check_coverage": false
+    },
+    {
+      "path": "invalid/r03-forbidden-h3-and-cjk-h2.md",
+      "mode": "file",
+      "final": false,
+      "expected_exit": 1,
+      "expected_rules": [
+        "R03"
+      ],
+      "check_coverage": false
+    },
+    {
+      "path": "invalid/r04-multiple-red-figures.md",
+      "mode": "file",
+      "final": false,
+      "expected_exit": 1,
+      "expected_rules": [
+        "R04"
+      ],
+      "check_coverage": false
+    },
+    {
+      "path": "invalid/r05-broken-anchor-link.md",
+      "mode": "file",
+      "final": false,
+      "expected_exit": 1,
+      "expected_rules": [
+        "R05"
+      ],
+      "check_coverage": false
+    },
+    {
+      "path": "invalid/r06-chat-math-in-file.md",
+      "mode": "file",
+      "final": false,
+      "expected_exit": 1,
+      "expected_rules": [
+        "R06"
+      ],
+      "check_coverage": false
+    },
+    {
+      "path": "invalid/r07-bare-pipe-in-table-math.md",
+      "mode": "file",
+      "final": false,
+      "expected_exit": 1,
+      "expected_rules": [
+        "R07"
+      ],
+      "check_coverage": false
+    },
+    {
+      "path": "invalid/r08-math-inside-red-font.md",
+      "mode": "file",
+      "final": false,
+      "expected_exit": 1,
+      "expected_rules": [
+        "R08"
+      ],
+      "check_coverage": false
+    },
+    {
+      "path": "invalid/r09-bad-compact-spacing.md",
+      "mode": "file",
+      "final": false,
+      "expected_exit": 1,
+      "expected_rules": [
+        "R09"
+      ],
+      "check_coverage": false
+    },
+    {
+      "path": "invalid/r10-page-number-locator.md",
+      "mode": "file",
+      "final": false,
+      "expected_exit": 1,
+      "expected_rules": [
+        "R10"
+      ],
+      "check_coverage": false
+    },
+    {
+      "path": "invalid/r11-embedded-image-and-missing-review.md",
+      "mode": "file",
+      "final": true,
+      "expected_exit": 1,
+      "expected_rules": [
+        "R11"
+      ],
+      "check_coverage": false
+    },
+    {
+      "path": "invalid/r12-pending-algorithm.md",
+      "mode": "file",
+      "final": true,
+      "expected_exit": 1,
+      "expected_rules": [
+        "R12"
+      ],
+      "check_coverage": false,
+      "state_template": "invalid/r12-pending-algorithm.state.json"
+    }
+  ]
+}
