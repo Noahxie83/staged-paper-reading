@@ -88,8 +88,8 @@
 | :--- | :--- | :--- | :--- |
 | **Phase 1** | 确定性校验脚本与样例合规对齐 | `skills/staged-paper-reading/scripts/validate_reading_md.py`、`tests/test_validate_reading_md.py`、修正 `examples/attention-is-all-you-need.md` 与模板 L25 空行 | **✅ 审核通过（`8c3eadb` → `f7e30eb`）** |
 | **Phase 2** | 核心规则瘦身、SSOT 重构与写作依赖解耦 | 重构 `SKILL.md`（≤4,500 字符）、`references/*.md` 去重、`full-reading-template.md` 清理、内置精炼反防御写作原则、60 秒等待改默认显式确认 | **✅ 审核通过（`4ae3a96`，总字符 -54.3%）** |
-| **Phase 3** | 执行机制升级（增量落盘 + Sidecar 状态 + 分级取源） | `scripts/reading_state.py` + 单测、校验脚本 `--state` 覆盖检查、`references/source-acquisition.md`（含 arXiv `.tex` 优先）、Second Time 分模块增量落盘协议 | **已发布提示词（待执行）** |
-| **Phase 4** | 阅读体验扩展（阅读档位 + 官方代码对照） | `Quick` / `Standard` / `Full-Auto` 阅读档位与无缝升级路径、`references/code-verification.md` 官方源码差异核对可选分支 | 待 Phase 3 审核通过后发布 |
+| **Phase 3** | 执行机制升级（增量落盘 + Sidecar 状态 + 分级取源） | `scripts/reading_state.py` + 单测、校验脚本 `--state` 覆盖检查、`references/source-acquisition.md`（含 arXiv `.tex` 优先）、Second Time 分模块增量落盘协议 | **✅ 审核通过（`1f26d19`，73 项单测全绿）** |
+| **Phase 4** | 阅读体验扩展（阅读档位 + 官方代码对照） | `Quick` / `Standard` / `Full-Auto` 阅读档位与无缝升级路径、`references/code-verification.md` 官方源码差异核对可选分支 | **已发布提示词（待执行）** |
 | **Phase 5** | 回归评测集与算法示例补全 | 根目录 `evals/`（6 类回归场景 + 正反 fixture + 一键回归检查脚本）、`examples/` 补充真实带 Algorithm 的跳转示范片段 | 待 Phase 4 审核通过后发布 |
 | **Phase 6** | 文档全景同步、终验与发布收尾 | 更新 `README.md` 与 `assets/*.svg`、全量测试与体量对比审计、生成合并 PR 摘要、GitHub Description 更新文案与本地 Magpie 同步指引 | 待 Phase 5 审核通过后发布 |
 
