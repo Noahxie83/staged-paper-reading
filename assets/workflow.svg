@@ -1,24 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="440" viewBox="0 0 1280 440" role="img" aria-labelledby="title desc">
-  <title id="title">Staged Paper Reading</title>
-  <desc id="desc">Three main stages: First Time, Second Time, Overall Review, supporting Quick, Standard, and Full-Auto reading modes. Second Time covers notation, close reading, all body algorithms, plus figures and equations by choice. Every stage and Q&amp;A updates and validates one cumulative Markdown file.</desc>
-  <rect width="1280" height="440" fill="#f5f2e9"/>
-  <g fill="#173b42" font-family="Georgia, 'Times New Roman', serif">
-    <text x="64" y="102" font-size="55">Staged Paper Reading</text>
+  <title id="title">Staged Paper Reading Workflow</title>
+  <desc id="desc">Three main stages: First Time, Second Time, and Overall Review, supporting Quick, Standard, and Full-Auto reading modes. Second Time covers notation, incremental close reading, all body algorithms, optional figures and equations, and optional code verification. Every stage and Q&amp;A updates and validates one cumulative Markdown file.</desc>
+  <style>
+    .serif{font-family:Georgia,"Times New Roman",serif;fill:#173b42}
+    .sans{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;fill:#173b42}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .muted{fill:#526c6c}
+  </style>
+  <rect x=".5" y=".5" width="1279" height="439" rx="14" fill="#f5f2e9" stroke="#cdd8d2"/>
+
+  <text x="56" y="84" class="serif" font-size="46">Staged Paper Reading</text>
+  <text x="58" y="120" class="sans muted" font-size="19">Read closely. Keep every derivation, diagram analysis, and evidence trail in one file.</text>
+  <path d="M56 146H1224" stroke="#c8d6d0"/>
+
+  <g transform="translate(56 172)">
+    <rect width="352" height="172" rx="10" fill="#fffdf8" stroke="#c8d6d0"/>
+    <rect x="24" y="22" width="34" height="22" rx="5" fill="#e6efeb"/>
+    <text x="41" y="37" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#173b42">01</text>
+    <text x="70" y="40" class="serif" font-size="25">First Time</text>
+    <text x="24" y="82" class="sans" font-size="16">Title, authors, sentence-level abstract</text>
+    <text x="24" y="109" class="sans" font-size="16">Conclusion &amp; structure adaptation</text>
+    <text x="24" y="142" class="sans muted" font-size="14">arXiv .tex first · PDF page fallback</text>
   </g>
-  <g fill="#173b42" font-family="Arial, sans-serif">
-    <text x="66" y="148" font-size="21">Read closely. Keep the complete explanation.</text>
-    <path d="M64 187H1216" stroke="#8fa9a4"/>
-    <text x="66" y="245" font-size="27">First Time</text>
-    <text x="66" y="283" font-size="18">Title, abstract, conclusion</text>
-    <text x="66" y="313" font-size="17" fill="#526c6c">arXiv .tex or PDF source</text>
-    <text x="475" y="245" font-size="27">Second Time</text>
-    <text x="475" y="283" font-size="18">Notation, close reading, algorithms</text>
-    <text x="475" y="313" font-size="17" fill="#526c6c">Figures &amp; equations by choice</text>
-    <text x="908" y="245" font-size="27">Overall Review</text>
-    <text x="908" y="283" font-size="18">Contributions, evidence, limits</text>
-    <text x="908" y="313" font-size="17" fill="#526c6c">Optional Q&amp;A &amp; code check</text>
-    <path d="M370 240H432M422 233L432 240L422 247M804 240H866M856 233L866 240L856 247" fill="none" stroke="#173b42" stroke-width="2"/>
-    <path d="M64 350H1216" stroke="#8fa9a4"/>
-    <text x="66" y="395" font-size="17">Quick / Standard / Full-Auto · Every stage and Q&amp;A updates &amp; validates one cumulative Markdown file.</text>
+
+  <path d="M416 258H456M447 250L456 258L447 266" fill="none" stroke="#b44d2c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g transform="translate(464 172)">
+    <rect width="352" height="172" rx="10" fill="#fffdf8" stroke="#c8d6d0"/>
+    <rect x="24" y="22" width="34" height="22" rx="5" fill="#e6efeb"/>
+    <text x="41" y="37" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#173b42">02</text>
+    <text x="70" y="40" class="serif" font-size="25">Second Time</text>
+    <text x="24" y="82" class="sans" font-size="16">Notation table &amp; non-exp close read</text>
+    <text x="24" y="109" class="sans" font-size="16">All body Algorithms explained</text>
+    <text x="24" y="142" class="sans muted" font-size="14">Figures &amp; formulas by choice · incremental save</text>
   </g>
+
+  <path d="M824 258H864M855 250L864 258L855 266" fill="none" stroke="#b44d2c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g transform="translate(872 172)">
+    <rect width="352" height="172" rx="10" fill="#fffdf8" stroke="#c8d6d0"/>
+    <rect x="24" y="22" width="34" height="22" rx="5" fill="#e6efeb"/>
+    <text x="41" y="37" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#173b42">03</text>
+    <text x="70" y="40" class="serif" font-size="25">Overall Review</text>
+    <text x="24" y="82" class="sans" font-size="16">6-point evidence-grounded synthesis</text>
+    <text x="24" y="109" class="sans" font-size="16">Optional remaining read &amp; Q&amp;A</text>
+    <text x="24" y="142" class="sans muted" font-size="14">Optional read-only official code check</text>
+  </g>
+
+  <path d="M56 372H1224" stroke="#c8d6d0"/>
+  <rect x="56" y="388" width="236" height="28" rx="14" fill="#173b42"/>
+  <text x="174" y="407" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="#fffdf8">Quick · Standard · Full-Auto</text>
+  <text x="312" y="407" class="sans muted" font-size="16">Every stage and Q&amp;A updates one cumulative Markdown file, synced via Sidecar and checked by R01–R12.</text>
 </svg>

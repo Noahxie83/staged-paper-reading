@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  offline-evals:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run offline regression harness and unit tests
+        run: python evals/run_eval_checks.py
+
+      - name: Validate README links, anchors, and SVG XML
+        run: |
+          python - <<'PY'
+          import re
+          import runpy
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          root = Path.cwd()
+          harness = runpy.run_path(str(root / "evals/run_eval_checks.py"))
+          local_links = harness["local_links"]
+
+          for doc_name in ("README.md", "README.en.md"):
+              doc_path = root / doc_name
+              text = doc_path.read_text(encoding="utf-8")
+              found = local_links(doc_path, text)
+              html_targets = re.findall(r'(?:href|src)="([^"]+)"', text)
+              anchors = harness["markdown_anchors"](harness["markdown_body"](text))
+              for target in html_targets:
+                  if target.startswith(("http://", "https://", "mailto:")):
+                      continue
+                  if target.startswith("#"):
+                      assert target[1:] in anchors, f"Broken HTML anchor in {doc_name}: {target}"
+                  else:
+                      assert (root / target.split("#", 1)[0]).exists(), f"Broken HTML asset in {doc_name}: {target}"
+              print(f"{doc_name}: verified {len(found)} Markdown links and {len(html_targets)} HTML refs")
+
+          for svg in sorted(list((root / "assets").glob("*.svg")) + list((root / "examples/assets").glob("*.svg"))):
+              tree = ET.parse(svg)
+              assert tree.getroot().tag.endswith("svg"), f"Invalid SVG root: {svg}"
+          print("All README links and SVG assets verified!")
+          PY
