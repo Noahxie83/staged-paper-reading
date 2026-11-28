@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="356" viewBox="0 0 960 356" role="img" aria-labelledby="title desc">
   <title id="title">从论文到完整阅读记录</title>
-  <desc id="desc">First Time 精读标题、摘要与结论，Second Time 先整理符号再精读正文并按选择详解图表与公式，Overall Review 总结贡献、证据和边界。各阶段与答疑始终写入同一份 Markdown。动画播放一次，减少动态效果模式显示完整静态内容。</desc>
+  <desc id="desc">支持 Quick、Standard、Full-Auto 阅读档位：First Time 精读标题、摘要与结论，Second Time 先整理符号再精读正文与全部正文算法并按选择详解图表与公式，Overall Review 总结贡献、证据和边界。各阶段、答疑与可选代码对照始终写入同一份 Markdown 并自动校验。动画播放一次，减少动态效果模式显示完整静态内容。</desc>
   <style>
     text{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;fill:#173b42}
     .serif{font-family:Georgia,"Times New Roman",serif}
@@ -16,12 +16,12 @@
   </style>
   <rect width="960" height="356" rx="12" fill="#f5f2e9"/>
   <text x="36" y="52" class="serif" font-size="32">Read. Connect. Keep.</text>
-  <text x="36" y="79" class="muted" font-size="15">每个阶段的完整解释，汇入同一份阅读记录。</text>
+  <text x="36" y="79" class="muted" font-size="15">支持 Quick / Standard / Full-Auto，各阶段完整解释汇入同一份阅读记录。</text>
   <g>
     <text x="36" y="137" class="serif" font-size="23">First Time</text>
     <text x="36" y="161" class="muted" font-size="14">标题、摘要与结论精读</text>
     <text x="36" y="210" class="serif" font-size="23">Second Time</text>
-    <text x="36" y="234" class="muted" font-size="14">正文精读，图表与公式按需详解</text>
+    <text x="36" y="234" class="muted" font-size="14">正文精读与算法详解，图表公式按需展开</text>
     <text x="36" y="283" class="serif" font-size="23">Overall Review</text>
     <text x="36" y="307" class="muted" font-size="14">贡献、证据与适用边界</text>
   </g>
@@ -36,7 +36,7 @@
   <rect x="591" y="104" width="333" height="216" rx="8" fill="#fffdf8" stroke="#aabbb4"/>
   <path d="M591 146H924" stroke="#d8dfd8"/>
   <text x="611" y="132" font-size="15" font-weight="600">reading.md</text>
-  <text x="901" y="132" text-anchor="end" class="muted" font-size="12">同一份文件</text>
+  <text x="901" y="132" text-anchor="end" class="muted" font-size="12">同一份文件 · 自动校验</text>
   <g class="ink note-first">
     <text x="611" y="172" font-size="14"># First Time</text>
     <path d="M611 183H878M611 190H813" stroke="#b9c8c1" stroke-width="2"/>
@@ -49,5 +49,5 @@
     <text x="611" y="270" font-size="14"># Overall Review</text>
     <path d="M611 281H878M611 288H828" stroke="#b9c8c1" stroke-width="2"/>
   </g>
-  <text x="924" y="342" text-anchor="end" class="finish muted" font-size="12">每轮答疑，也保存在这里。</text>
+  <text x="924" y="342" text-anchor="end" class="finish muted" font-size="12">每轮答疑与代码对照也保存在这里，自动校验后交付。</text>
 </svg>

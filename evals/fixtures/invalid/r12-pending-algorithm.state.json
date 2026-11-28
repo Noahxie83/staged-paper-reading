@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "paper": {
+    "title": "Calibration Study",
+    "version": "合成评测材料",
+    "source_type": "text",
+    "source_ref": "完整本地合成材料"
+  },
+  "reading_md_path": "{{READING_MD_PATH}}",
+  "initialized": true,
+  "mode": "standard",
+  "stage": "overall_review",
+  "choices": {
+    "figures_tables": "no",
+    "formulas": "no",
+    "remaining": "no"
+  },
+  "skipped_groups": [],
+  "pending_questions": [],
+  "notation": {
+    "status": "pending",
+    "count": 0
+  },
+  "inventory": {
+    "sections": [],
+    "figures_tables": [],
+    "formulas": [],
+    "algorithms": [
+      {
+        "id": "Algorithm1",
+        "scope": "body",
+        "status": "pending",
+        "section": "Method",
+        "anchor": "algorithm1"
+      }
+    ]
+  },
+  "updated_at": "2026-11-28T00:00:00Z"
+}
