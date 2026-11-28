@@ -71,8 +71,14 @@ MERMAID_TYPE = re.compile(
     r"(?=$|\s|;)"
 )
 MERMAID_SUBGRAPH = re.compile(r"^\s*subgraph\b", re.IGNORECASE)
+_MERMAID_INLINE_MATH_LABEL = (
+    r'(?:"[^"\n]*\$\$[^"\n]*"|(?:(?!-->|---|==>|===|\.-)[^\n"|\[\]])*\$\$(?:(?!-->|---|==>|===|\.-)[^\n"|\[\]])*)'
+)
 MERMAID_EDGE_MATH = re.compile(
-    r"(?:--|==|-\.)\s*\"[^\"]*\$\$[^\"]*\"\s*(?:-->|==>|-\.->|\.-)|\|[^|\n]*\$\$[^|\n]*\|"
+    rf"(?<![-=])--\s+{_MERMAID_INLINE_MATH_LABEL}\s+(?:--+>|---+)"
+    rf"|(?<![-=])==\s+{_MERMAID_INLINE_MATH_LABEL}\s+(?:==+>|===+)"
+    rf"|-\.\s+{_MERMAID_INLINE_MATH_LABEL}\s+(?:\.-+>|\.-+)"
+    r"|(?:--+>|---+|==+>|===+|-\.+->|-\.+-|--[ox]|==[ox]|-\.-[ox]|~~~)\s*\|[^|\n]*\$\$[^|\n]*\|"
 )
 MERMAID_SINGLE_DOLLAR = re.compile(
     r"(?<!\$)\$(?!\$)(?![0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?(?:[kKmMbBtT])?(?:$|[\s.,;:!?)\]]))"
@@ -321,7 +327,7 @@ def check_mermaid(lines: list[Line], start: int, end: int, issues: list[Issue]) 
     diagram_found = False
     for index in range(start + 1, end):
         content = lines[index].raw.strip()
-        if not content:
+        if not content or content.startswith("%%"):
             continue
         if not diagram_found:
             diagram_found = True
@@ -334,9 +340,10 @@ def check_mermaid(lines: list[Line], start: int, end: int, issues: list[Issue]) 
                 index + 1, match.start() + 1, "R11", "error",
                 "Use $$ ... $$ instead of single $ for LaTeX math inside Mermaid.",
             ))
-        if (MERMAID_SUBGRAPH.match(lines[index].raw) and "$$" in content) or MERMAID_EDGE_MATH.search(lines[index].raw):
+        edge_match = MERMAID_EDGE_MATH.search(lines[index].raw)
+        if (MERMAID_SUBGRAPH.match(lines[index].raw) and "$$" in content) or edge_match:
             issues.append(Issue(
-                index + 1, 1, "R11", "warning",
+                index + 1, (edge_match.start() + 1) if edge_match else 1, "R11", "warning",
                 "Avoid $$ ... $$ math in Mermaid subgraph titles or edge labels.",
             ))
     if not diagram_found:

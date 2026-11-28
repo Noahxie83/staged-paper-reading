@@ -430,11 +430,16 @@ class ValidateReadingMarkdownTests(unittest.TestCase):
 
     def test_r11_mermaid_latex_math_delimiters_and_label_placement(self):
         valid = (
-            "```mermaid\nflowchart TD\n"
+            "```mermaid\n"
+            "%%{init: {'theme': 'neutral'}}%%\n"
+            "flowchart TD\n"
             '    subgraph S["1. Offline"]\n'
             '        A["Operator $$\\mathcal{A}$$ → $$q_{\\mathcal{A},\\lambda}(t)$$"]\n'
             '        N{"$$i \\lt N$$ ?"}\n'
-            '        A -- "Carry z_t^dc" --> N\n'
+            '        C["MPA Conflict: $$|z_t^{\\mathrm{dc}} - z_t^{\\mathrm{pri}}|$$"]\n'
+            '        A -- "Carry state" --> N\n'
+            '        A -->|x| B["$$z_t$$"] -->|y| C\n'
+            '        A -- Next --> D["$$B_t$$"] -- Done --> C\n'
             "    end\n```\n"
         )
         result = self.validate(FIRST_TIME + valid, "--format", "json")
@@ -449,7 +454,12 @@ class ValidateReadingMarkdownTests(unittest.TestCase):
         for placement in (
             '```mermaid\nflowchart TD\n    subgraph S["Step $$t_i$$"]\n        A["Node"]\n    end\n```\n',
             '```mermaid\nflowchart TD\n    A["In"] -- "$$z_t$$" --> B["Out"]\n```\n',
+            '```mermaid\nflowchart TD\n    A["In"] -- $$z_t$$ --> B["Out"]\n```\n',
+            '```mermaid\nflowchart TD\n    A["In"] -. "$$z_t$$" .-> B["Out"]\n```\n',
+            '```mermaid\nflowchart TD\n    A["In"] -. $$z_t$$ .-> B["Out"]\n```\n',
+            '```mermaid\nflowchart TD\n    A["In"] == "$$z_t$$" ==> B["Out"]\n```\n',
             '```mermaid\nflowchart TD\n    A["In"] -->|$$z_t$$| B["Out"]\n```\n',
+            '```mermaid\nflowchart TD\n    A["In"] -.->|$$z_t$$| B["Out"]\n```\n',
         ):
             with self.subTest(placement=placement):
                 self.assert_issue(FIRST_TIME + placement, "R11", severity="warning")
