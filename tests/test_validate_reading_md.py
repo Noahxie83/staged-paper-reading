@@ -428,6 +428,32 @@ class ValidateReadingMarkdownTests(unittest.TestCase):
             with self.subTest(code=code):
                 self.assert_issue(FIRST_TIME + code, "R11")
 
+    def test_r11_mermaid_latex_math_delimiters_and_label_placement(self):
+        valid = (
+            "```mermaid\nflowchart TD\n"
+            '    subgraph S["1. Offline"]\n'
+            '        A["Operator $$\\mathcal{A}$$ → $$q_{\\mathcal{A},\\lambda}(t)$$"]\n'
+            '        N{"$$i \\lt N$$ ?"}\n'
+            '        A -- "Carry z_t^dc" --> N\n'
+            "    end\n```\n"
+        )
+        result = self.validate(FIRST_TIME + valid, "--format", "json")
+        self.assert_exit(result, 0)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["error_count"], 0)
+        self.assertEqual(payload["warning_count"], 0)
+
+        single_dollar = '```mermaid\nflowchart TD\n    A["Latent $z_t$"] --> B["Out"]\n```\n'
+        self.assert_issue(FIRST_TIME + single_dollar, "R11", severity="error")
+
+        for placement in (
+            '```mermaid\nflowchart TD\n    subgraph S["Step $$t_i$$"]\n        A["Node"]\n    end\n```\n',
+            '```mermaid\nflowchart TD\n    A["In"] -- "$$z_t$$" --> B["Out"]\n```\n',
+            '```mermaid\nflowchart TD\n    A["In"] -->|$$z_t$$| B["Out"]\n```\n',
+        ):
+            with self.subTest(placement=placement):
+                self.assert_issue(FIRST_TIME + placement, "R11", severity="warning")
+
     def test_chat_mode_allows_chat_math_and_literal_currency(self):
         chat = r"""The inline value is \(x_t + y_t\). Prices are $5 and $10–$20.
 \[

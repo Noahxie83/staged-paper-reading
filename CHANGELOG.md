@@ -2,6 +2,12 @@
 
 All notable changes to `staged-paper-reading` are documented in this file.
 
+## [2.0.1] - 2026-11-28
+
+### Mermaid Flowchart & LaTeX Guidance
+- Updated `skills/staged-paper-reading/references/reading-markdown.md` with structured Mermaid diagram rules: use `subgraph` to separate offline/training vs. online iterative phases, keep vertical depth compact against container clipping, maintain a single termination-gated main loop (with dashed edges for secondary data references), use `$$...$$` with `\lt` for LaTeX math inside node labels (banning single `$`), and keep `subgraph` titles / edge labels free of `$$...$$` and HTML tags.
+- Extended `R11` Mermaid validation in `skills/staged-paper-reading/scripts/validate_reading_md.py` to reject single-dollar `$...$` math inside Mermaid blocks and warn on `$$...$$` in `subgraph` titles or edge labels, with matching unit tests in `tests/test_validate_reading_md.py`.
+
 ## [2.0.0] - 2026-11-28
 
 ### Architecture & Token Efficiency

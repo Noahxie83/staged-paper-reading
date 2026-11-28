@@ -70,6 +70,14 @@ MERMAID_TYPE = re.compile(
     r"|packet(?:-beta)?|architecture-beta|kanban|radar-beta|treemap(?:-beta)?)"
     r"(?=$|\s|;)"
 )
+MERMAID_SUBGRAPH = re.compile(r"^\s*subgraph\b", re.IGNORECASE)
+MERMAID_EDGE_MATH = re.compile(
+    r"(?:--|==|-\.)\s*\"[^\"]*\$\$[^\"]*\"\s*(?:-->|==>|-\.->|\.-)|\|[^|\n]*\$\$[^|\n]*\|"
+)
+MERMAID_SINGLE_DOLLAR = re.compile(
+    r"(?<!\$)\$(?!\$)(?![0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?(?:[kKmMbBtT])?(?:$|[\s.,;:!?)\]]))"
+    r"[^$\n]+(?<!\$)\$(?!\$)"
+)
 
 
 @dataclass(frozen=True)
@@ -310,13 +318,29 @@ def lex(lines: list[Line], mode: str) -> list[Issue]:
 
 
 def check_mermaid(lines: list[Line], start: int, end: int, issues: list[Issue]) -> None:
+    diagram_found = False
     for index in range(start + 1, end):
         content = lines[index].raw.strip()
-        if content:
+        if not content:
+            continue
+        if not diagram_found:
+            diagram_found = True
             if not MERMAID_TYPE.match(content):
                 issues.append(Issue(index + 1, 1, "R11", "error", "Expected a Mermaid diagram type."))
-            return
-    issues.append(Issue(start + 1, 1, "R11", "error", "Mermaid block is missing a diagram type."))
+                return
+            continue
+        if match := MERMAID_SINGLE_DOLLAR.search(lines[index].raw):
+            issues.append(Issue(
+                index + 1, match.start() + 1, "R11", "error",
+                "Use $$ ... $$ instead of single $ for LaTeX math inside Mermaid.",
+            ))
+        if (MERMAID_SUBGRAPH.match(lines[index].raw) and "$$" in content) or MERMAID_EDGE_MATH.search(lines[index].raw):
+            issues.append(Issue(
+                index + 1, 1, "R11", "warning",
+                "Avoid $$ ... $$ math in Mermaid subgraph titles or edge labels.",
+            ))
+    if not diagram_found:
+        issues.append(Issue(start + 1, 1, "R11", "error", "Mermaid block is missing a diagram type."))
 
 
 def unwrap_heading(text: str) -> tuple[str, bool]:
